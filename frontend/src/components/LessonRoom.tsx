@@ -21,6 +21,7 @@ import type {
 import type { UserProfile } from '../types/auth';
 import { ExerciseImage } from './ExerciseImage';
 import { speakSpanish, stopSpeaking } from '../lib/speech';
+import { playCorrectSound, playIncorrectSound } from '../lib/sounds';
 
 interface LessonRoomProps {
   session: LearnSessionResponse;
@@ -109,6 +110,14 @@ export function LessonRoom({ session, onExit }: LessonRoomProps) {
 
       setFeedback(result);
       syncProfile(result.updatedProfile);
+
+      if (audioEnabled) {
+        if (result.isCorrect) {
+          playCorrectSound();
+        } else {
+          playIncorrectSound();
+        }
+      }
 
       if (result.isCorrect) {
         setCorrectTotal((prev) => prev + 1);

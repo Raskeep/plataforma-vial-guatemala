@@ -15,6 +15,7 @@ import { apiFetch, ApiError } from '../lib/api';
 import type { StartExamResponse, SubmitExamResponse } from '../types/exams';
 import { ExerciseImage } from './ExerciseImage';
 import { speakSpanish, stopSpeaking } from '../lib/speech';
+import { playCorrectSound, playIncorrectSound } from '../lib/sounds';
 
 interface ExamRoomProps {
   exam: StartExamResponse;
@@ -315,9 +316,16 @@ export function ExamRoom({ exam, onCancel, onCompleted }: ExamRoomProps) {
               <button
                 key={opt.id}
                 type="button"
-                onClick={() =>
-                  setAnswers((prev) => ({ ...prev, [currentQuestion.id]: opt.id }))
-                }
+                onClick={() => {
+                  setAnswers((prev) => ({ ...prev, [currentQuestion.id]: opt.id }));
+                  if (isPractice && audioEnabled && currentQuestion.correctOptionId) {
+                    if (opt.id === currentQuestion.correctOptionId) {
+                      playCorrectSound();
+                    } else {
+                      playIncorrectSound();
+                    }
+                  }
+                }}
                 className={`flex w-full items-center gap-3.5 rounded-2xl border p-4 text-left text-sm font-medium transition ${style}`}
               >
                 <span
