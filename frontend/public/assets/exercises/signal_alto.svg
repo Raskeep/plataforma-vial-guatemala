@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Señal de ALTO">
+  <rect width="640" height="360" fill="#F8FAFC"/>
+  <rect x="314" y="255" width="12" height="105" fill="#94A3B8"/>
+  <polygon points="274,60 366,60 432,126 432,218 366,284 274,284 208,218 208,126" fill="#DC2626" stroke="#FFFFFF" stroke-width="10"/>
+  <polygon points="277,68 363,68 424,129 424,215 363,276 277,276 216,215 216,129" fill="none" stroke="#DC2626" stroke-width="4"/>
+  <text x="320" y="190" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="56" font-weight="800" letter-spacing="4" fill="#FFFFFF">ALTO</text>
+</svg>
+

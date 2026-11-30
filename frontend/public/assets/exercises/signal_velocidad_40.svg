@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Señal de límite máximo de velocidad 40 km/h">
+  <rect width="640" height="360" fill="#F8FAFC"/>
+  <rect x="314" y="255" width="12" height="105" fill="#94A3B8"/>
+  <circle cx="320" cy="172" r="106" fill="#FFFFFF" stroke="#DC2626" stroke-width="22"/>
+  <text x="320" y="190" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="78" font-weight="900" fill="#0F172A">40</text>
+  <text x="320" y="228" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#475569">km/h</text>
+</svg>
+

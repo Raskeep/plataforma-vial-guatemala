@@ -1,0 +1,294 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  STUDENT
+  EXAMINER
+  CENTER_ADMIN
+  SUPER_ADMIN
+}
+
+enum LicenseType {
+  A
+  B
+  C
+  M
+  E
+}
+
+/// Centro evaluador o institución (preparado para fase multi-tenant B2B/CECOVE)
+model Tenant {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  code      String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users               User[]
+  officialExamSessions OfficialExamSession[]
+
+  @@map("tenants")
+}
+
+/// Cuenta de usuario principal con soporte multi-rol y multi-tenant opcional
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String?
+  googleId     String?  @unique
+  authProvider String   @default("LOCAL")
+  fullName     String
+  cui          String?  @unique // Para validación futura de DPI guatemalteco
+  role         UserRole @default(STUDENT)
+  isActive     Boolean  @default(true)
+  tenantId     String?  @db.Uuid
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tenant               Tenant?                @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  profile              UserProfile?
+  exerciseProgress     UserExerciseProgress[]
+  examAttempts         ExamAttempt[]
+  authorizedExamSessions OfficialExamSession[] @relation("ExaminerSessions")
+
+  @@index([tenantId])
+  @@map("users")
+}
+
+/// Perfil educativo y preferencias de gamificación/accesibilidad del usuario
+model UserProfile {
+  id               String      @id @default(uuid()) @db.Uuid
+  userId           String      @unique @db.Uuid
+  targetLicense    LicenseType @default(C)
+  streakDays       Int         @default(0)
+  lastActivityDate DateTime?
+  hearts           Int         @default(5)
+  xpPoints         Int         @default(0)
+  audioEnabled     Boolean     @default(true) // Accesibilidad Text-to-Speech
+  municipality     String?     // Ej. "Guatemala", "Mixco"
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+enum LegalScope {
+  NATIONAL
+  MUNICIPAL
+}
+
+/// Fuente legal normativa (Leyes nacionales, reglamentos o disposiciones municipales)
+model LegalSource {
+  id           String     @id @default(uuid()) @db.Uuid
+  code         String     @unique
+  name         String
+  scope        LegalScope
+  municipality String?
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  articles Article[]
+
+  @@map("legal_sources")
+}
+
+/// Artículo legal o disposición de tránsito con explicación ciudadana y multa asociada
+model Article {
+  id                 String   @id @default(uuid()) @db.Uuid
+  sourceId           String   @db.Uuid
+  articleNumber      String
+  title              String
+  fullText           String   @db.Text
+  plainSummary       String   @db.Text
+  fineAmountGtq      Decimal? @db.Decimal(10, 2)
+  applicableLicenses String[]
+  keywords           String[]
+  isExamRelevant     Boolean  @default(true)
+  versionDate        DateTime @default(now())
+
+  source         LegalSource     @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  moduleArticles ModuleArticle[]
+  exercises      Exercise[]
+
+  @@unique([sourceId, articleNumber])
+  @@index([sourceId])
+  @@map("articles")
+}
+
+/// Módulo pedagógico oficial de la ruta de aprendizaje
+model LearningModule {
+  id             String   @id @default(uuid()) @db.Uuid
+  orderIndex     Int      @unique
+  slug           String   @unique
+  title          String
+  description    String
+  iconName       String
+  targetLicenses String[]
+
+  moduleArticles ModuleArticle[]
+  exercises      Exercise[]
+
+  @@map("learning_modules")
+}
+
+/// Relación muchos a muchos entre módulos pedagógicos y artículos legales
+model ModuleArticle {
+  moduleId  String @db.Uuid
+  articleId String @db.Uuid
+
+  module  LearningModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  article Article        @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@id([moduleId, articleId])
+  @@map("module_articles")
+}
+
+enum ExerciseType {
+  CLOZE
+  ARTICLE_MATCH
+  MYTH_BUSTER
+  SCENARIO
+}
+
+/// Ejercicio interactivo de aprendizaje vinculado a un módulo y artículo legal
+model Exercise {
+  id                 String       @id @default(uuid()) @db.Uuid
+  slug               String       @unique
+  moduleId           String       @db.Uuid
+  articleId          String       @db.Uuid
+  type               ExerciseType
+  questionText       String
+  options            Json
+  correctOptionId    String
+  explanation        String       @db.Text
+  applicableLicenses String[]
+  difficulty         Int          @default(1)
+  imageUrl           String?
+
+  module      LearningModule         @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  article     Article                @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  progress    UserExerciseProgress[]
+  examAnswers ExamAnswer[]
+
+  @@index([moduleId])
+  @@index([articleId])
+  @@map("exercises")
+}
+
+/// Progreso individual y repetición espaciada por ejercicio
+model UserExerciseProgress {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @db.Uuid
+  exerciseId     String   @db.Uuid
+  attempts       Int      @default(0)
+  correctCount   Int      @default(0)
+  masteryLevel   Int      @default(0)
+  nextReviewAt   DateTime @default(now())
+  lastAnsweredAt DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, exerciseId])
+  @@index([userId, nextReviewAt])
+  @@map("user_exercise_progress")
+}
+
+enum ExamMode {
+  PRACTICE
+  TIMED_SIMULATION
+  OFFICIAL_CECOVE
+}
+
+enum ExamStatus {
+  IN_PROGRESS
+  COMPLETED
+  EXPIRED
+}
+
+/// Intento de examen o simulacro por licencia objetivo
+model ExamAttempt {
+  id              String      @id @default(uuid()) @db.Uuid
+  userId          String?     @db.Uuid
+  licenseType     LicenseType
+  mode            ExamMode    @default(TIMED_SIMULATION)
+  status          ExamStatus  @default(IN_PROGRESS)
+  totalQuestions  Int
+  correctAnswers  Int         @default(0)
+  scorePercent    Int         @default(0)
+  passed          Boolean     @default(false)
+  durationSeconds Int         @default(0)
+  startedAt       DateTime    @default(now())
+  completedAt     DateTime?
+  snapshotPayload Json
+
+  user            User?                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers         ExamAnswer[]
+  officialSession OfficialExamSession?
+
+  @@index([userId, completedAt])
+  @@map("exam_attempts")
+}
+
+/// Respuesta individual registrada dentro de un intento de examen
+model ExamAnswer {
+  id               String  @id @default(uuid()) @db.Uuid
+  attemptId        String  @db.Uuid
+  exerciseId       String  @db.Uuid
+  selectedOptionId String?
+  isCorrect        Boolean
+  timeSpentSeconds Int     @default(0)
+
+  attempt  ExamAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  exercise Exercise    @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@index([attemptId])
+  @@map("exam_answers")
+}
+
+enum OfficialSessionStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  EXPIRED
+  CANCELLED
+}
+
+/// Sesión oficial habilitada por un centro evaluador CECOVE con PIN y auditoría
+model OfficialExamSession {
+  id               String                @id @default(uuid()) @db.Uuid
+  tenantId         String                @db.Uuid
+  examinerId       String                @db.Uuid
+  pinCode          String                @unique
+  candidateCui     String
+  candidateName    String
+  receiptNumber    String
+  licenseType      LicenseType
+  status           OfficialSessionStatus @default(PENDING)
+  attemptId        String?               @unique @db.Uuid
+  proctoringAlerts Json                  @default("[]")
+  tabSwitchCount   Int                   @default(0)
+  certificateFolio String?               @unique
+  auditHash        String?
+  expiresAt        DateTime
+  createdAt        DateTime              @default(now())
+
+  tenant   Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  examiner User         @relation("ExaminerSessions", fields: [examinerId], references: [id], onDelete: Restrict)
+  attempt  ExamAttempt? @relation(fields: [attemptId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, createdAt])
+  @@index([candidateCui, createdAt])
+  @@map("official_exam_sessions")
+}
+
