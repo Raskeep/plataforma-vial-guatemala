@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { IdCard, LogOut, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../lib/api';
-import { LICENSE_OPTIONS, type LicenseType } from '../types/auth';
+import { LICENSE_OPTIONS, GUATEMALA_DEPARTMENTS, type LicenseType } from '../types/auth';
 
 export function CompleteProfileView() {
   const { user, updateProfile, logout } = useAuth();
@@ -36,8 +36,8 @@ export function CompleteProfileView() {
       return;
     }
 
-    if (cleanMunicipality.length < 2) {
-      setError('Ingresa tu municipio de residencia (ej. Guatemala, Mixco).');
+    if (!cleanMunicipality) {
+      setError('Selecciona tu departamento de residencia.');
       return;
     }
 
@@ -89,7 +89,7 @@ export function CompleteProfileView() {
 
           <p className="mt-3 text-sm text-slate-600">
             Para personalizar tu ruta de aprendizaje y preparar tu perfil de evaluación, ingresa tu
-            DPI (CUI) y licencia objetivo.
+            DPI (CUI), departamento y licencia objetivo.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -128,17 +128,24 @@ export function CompleteProfileView() {
 
               <div>
                 <label htmlFor="onb-muni" className="block text-sm font-medium text-slate-700">
-                  Municipio <span className="text-rose-500">*</span>
+                  Departamento <span className="text-rose-500">*</span>
                 </label>
-                <input
+                <select
                   id="onb-muni"
-                  type="text"
                   required
                   value={municipality}
                   onChange={(e) => setMunicipality(e.target.value)}
-                  placeholder="Ej. Guatemala, Mixco"
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-                />
+                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                >
+                  <option value="" disabled>
+                    Selecciona un departamento...
+                  </option>
+                  {GUATEMALA_DEPARTMENTS.map((dept) => (
+                    <option key={dept} value={dept}>
+                      {dept}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
 

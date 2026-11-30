@@ -41,3 +41,28 @@ export const LICENSE_OPTIONS: LicenseOption[] = [
   { code: 'E', label: 'Maquinaria', description: 'Maquinaria agrícola e industrial' },
 ];
 
+export const GUATEMALA_DEPARTMENTS: string[] = [
+  'Guatemala',
+  'Alta Verapaz',
+  'Baja Verapaz',
+  'Chimaltenango',
+  'Chiquimula',
+  'El Progreso',
+  'Escuintla',
+  'Huehuetenango',
+  'Izabal',
+  'Jalapa',
+  'Jutiapa',
+  'Petén',
+  'Quetzaltenango',
+  'Quiché',
+  'Retalhuleu',
+  'Sacatepéquez',
+  'San Marcos',
+  'Santa Rosa',
+  'Sololá',
+  'Suchitepéquez',
+  'Totonicapán',
+  'Zacapa',
+];
+

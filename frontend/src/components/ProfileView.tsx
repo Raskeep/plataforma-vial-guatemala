@@ -2,7 +2,11 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Flame, Heart, LogOut, Sparkles, Volume2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../lib/api';
-import { LICENSE_OPTIONS, type LicenseType } from '../types/auth';
+import {
+  GUATEMALA_DEPARTMENTS,
+  LICENSE_OPTIONS,
+  type LicenseType,
+} from '../types/auth';
 import { InstallPwaButton } from './InstallPwaButton';
 import {
   getPreferredVoiceURI,
@@ -220,16 +224,24 @@ export function ProfileView() {
                 htmlFor="profile-municipality"
                 className="block text-sm font-medium text-slate-700"
               >
-                Municipio
+                Departamento
               </label>
-              <input
+              <select
                 id="profile-municipality"
-                type="text"
                 value={municipality}
                 onChange={(e) => setMunicipality(e.target.value)}
-                placeholder="Ej. Guatemala, Mixco, Quetzaltenango"
                 className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-              />
+              >
+                <option value="">Selecciona un departamento...</option>
+                {municipality && !GUATEMALA_DEPARTMENTS.includes(municipality) && (
+                  <option value={municipality}>{municipality}</option>
+                )}
+                {GUATEMALA_DEPARTMENTS.map((dept) => (
+                  <option key={dept} value={dept}>
+                    {dept}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>
