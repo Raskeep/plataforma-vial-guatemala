@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Flame, Heart, LogOut, Sparkles, Volume2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../lib/api';
+import { validateGuatemalaCui } from '../lib/cui';
 import {
   GUATEMALA_DEPARTMENTS,
   LICENSE_OPTIONS,
@@ -71,12 +72,15 @@ export function ProfileView() {
     setFeedback(null);
 
     const trimmedCui = cui.trim();
-    if (trimmedCui !== '' && !/^\d{13}$/.test(trimmedCui)) {
-      setFeedback({
-        type: 'error',
-        text: 'El CUI debe tener exactamente 13 dígitos numéricos.',
-      });
-      return;
+    if (trimmedCui !== '') {
+      const cuiCheck = validateGuatemalaCui(trimmedCui);
+      if (!cuiCheck.valid) {
+        setFeedback({
+          type: 'error',
+          text: cuiCheck.reason ?? 'El CUI / DPI ingresado no es válido.',
+        });
+        return;
+      }
     }
 
     setSaving(true);

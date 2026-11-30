@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { IdCard, LogOut, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../lib/api';
+import { validateGuatemalaCui } from '../lib/cui';
 import { LICENSE_OPTIONS, GUATEMALA_DEPARTMENTS, type LicenseType } from '../types/auth';
 
 export function CompleteProfileView() {
@@ -31,8 +32,9 @@ export function CompleteProfileView() {
       return;
     }
 
-    if (!/^\d{13}$/.test(cleanCui)) {
-      setError('Tu número de DPI / CUI debe tener exactamente 13 dígitos numéricos.');
+    const cuiCheck = validateGuatemalaCui(cleanCui);
+    if (!cuiCheck.valid) {
+      setError(cuiCheck.reason ?? 'Tu número de DPI / CUI no es válido.');
       return;
     }
 
@@ -121,9 +123,21 @@ export function CompleteProfileView() {
                   maxLength={13}
                   value={cui}
                   onChange={(e) => setCui(e.target.value.replace(/\D/g, '').slice(0, 13))}
-                  placeholder="2987654320101"
+                  placeholder="13 dígitos sin espacios"
                   className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 font-mono text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                 />
+                <p className="mt-1 text-[11px] text-slate-500">
+                  {cui.length}/13 dígitos
+                  {cui.length === 13 && (
+                    <span
+                      className={`ml-1.5 font-semibold ${
+                        validateGuatemalaCui(cui).valid ? 'text-emerald-700' : 'text-rose-600'
+                      }`}
+                    >
+                      · {validateGuatemalaCui(cui).valid ? 'DPI válido' : 'DPI inválido'}
+                    </span>
+                  )}
+                </p>
               </div>
 
               <div>

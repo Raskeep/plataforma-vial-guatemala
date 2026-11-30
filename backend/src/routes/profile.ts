@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth, serializeUser } from '../lib/auth.js';
+import { validateGuatemalaCui } from '../lib/cui.js';
 
 const updateProfileSchema = z.object({
   fullName: z
@@ -20,7 +21,19 @@ const updateProfileSchema = z.object({
   audioEnabled: z.boolean().optional(),
   cui: z
     .union([
-      z.string().trim().regex(/^\d{13}$/, 'El CUI debe tener exactamente 13 dígitos numéricos.'),
+      z
+        .string()
+        .trim()
+        .regex(/^\d{13}$/, 'El CUI debe tener exactamente 13 dígitos numéricos.')
+        .superRefine((val, ctx) => {
+          const check = validateGuatemalaCui(val);
+          if (!check.valid) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: check.reason ?? 'Número de DPI / CUI inválido.',
+            });
+          }
+        }),
       z.literal(''),
       z.null(),
     ])

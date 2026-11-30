@@ -4,6 +4,7 @@ import { ExamMode, ExamStatus, LicenseType, OfficialSessionStatus } from '@prism
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth, requireRole } from '../lib/auth.js';
+import { validateGuatemalaCui } from '../lib/cui.js';
 
 interface ExerciseOption {
   id: string;
@@ -65,7 +66,16 @@ const createSessionSchema = z.object({
   candidateCui: z
     .string()
     .trim()
-    .regex(/^\d{13}$/, 'El CUI debe tener exactamente 13 dígitos numéricos.'),
+    .regex(/^\d{13}$/, 'El CUI debe tener exactamente 13 dígitos numéricos.')
+    .superRefine((val, ctx) => {
+      const check = validateGuatemalaCui(val);
+      if (!check.valid) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: check.reason ?? 'El CUI / DPI ingresado no es válido.',
+        });
+      }
+    }),
   candidateName: z
     .string()
     .trim()
