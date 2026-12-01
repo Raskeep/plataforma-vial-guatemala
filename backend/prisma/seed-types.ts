@@ -26,4 +26,6 @@ export interface SeedExercise {
   applicableLicenses: string[];
   difficulty: number;
   imageUrl?: string | null;
+  questionVariants?: string[];
+  distractorPool?: { id: string; text: string }[];
 }

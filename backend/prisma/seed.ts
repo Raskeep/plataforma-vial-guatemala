@@ -1,4 +1,4 @@
-import { LegalScope, PrismaClient, UserRole } from '@prisma/client';
+import { LegalScope, Prisma, PrismaClient, UserRole } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { LEY_ARTICLES } from './seed-articles-ley.js';
 import { REGLAMENTO_ARTICLES } from './seed-articles-reglamento.js';
@@ -228,6 +228,8 @@ async function main(): Promise<void> {
         applicableLicenses: ex.applicableLicenses,
         difficulty: ex.difficulty,
         imageUrl: ex.imageUrl ?? null,
+        questionVariants: ex.questionVariants ?? Prisma.DbNull,
+        distractorPool: ex.distractorPool ?? Prisma.DbNull,
       },
       create: {
         slug: ex.slug,
@@ -241,6 +243,8 @@ async function main(): Promise<void> {
         applicableLicenses: ex.applicableLicenses,
         difficulty: ex.difficulty,
         imageUrl: ex.imageUrl ?? null,
+        questionVariants: ex.questionVariants ?? Prisma.DbNull,
+        distractorPool: ex.distractorPool ?? Prisma.DbNull,
       },
     });
   }

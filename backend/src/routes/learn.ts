@@ -2,11 +2,11 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth } from '../lib/auth.js';
-
-interface ExerciseOption {
-  id: string;
-  text: string;
-}
+import {
+  getSourceShortLabel,
+  renderDynamicExercise,
+  selectDiverseByArticle,
+} from '../utils/exerciseRenderer.js';
 
 const answerBodySchema = z.object({
   exerciseId: z.string().uuid('Identificador de ejercicio inválido.'),
@@ -30,22 +30,6 @@ const moduleParamsSchema = z.object({
   moduleId: z.string().uuid('Identificador de módulo inválido.'),
 });
 
-function shuffleArray<T>(items: T[]): T[] {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
-function getSourceShortLabel(code: string): string {
-  if (code === 'DEC-132-96') return 'Ley 132-96';
-  if (code === 'AG-273-98') return 'Reglamento 273-98';
-  if (code === 'MUN-GUA') return 'EMETRA Guatemala';
-  return code;
-}
-
 function toDayKey(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
@@ -64,31 +48,6 @@ function computeNextStreak(currentStreak: number, lastActivityDate: Date | null,
   const diffDays = Math.round((todayMs - lastMs) / 86_400_000);
 
   return diffDays === 1 ? currentStreak + 1 : 1;
-}
-
-function formatSessionExercise(ex: {
-  id: string;
-  type: string;
-  questionText: string;
-  options: unknown;
-  difficulty: number;
-  imageUrl: string | null;
-  article: {
-    articleNumber: string;
-    title: string;
-    source: { code: string; name: string };
-  };
-}) {
-  const rawOptions = Array.isArray(ex.options) ? (ex.options as ExerciseOption[]) : [];
-  return {
-    id: ex.id,
-    type: ex.type,
-    questionText: ex.questionText,
-    options: shuffleArray(rawOptions),
-    difficulty: ex.difficulty,
-    imageUrl: ex.imageUrl,
-    articleReference: `${getSourceShortLabel(ex.article.source.code)} · Art. ${ex.article.articleNumber}`,
-  };
 }
 
 export async function learnRoutes(app: FastifyInstance): Promise<void> {
@@ -228,7 +187,26 @@ export async function learnRoutes(app: FastifyInstance): Promise<void> {
       });
     }
 
-    const prioritized = [...candidates].sort((a, b) => {
+    const totalApplicable = candidates.length;
+    const masteredApplicable = candidates.filter(
+      (c) => (c.progress[0]?.masteryLevel ?? 0) >= 1,
+    ).length;
+    const isCompleted = totalApplicable > 0 && masteredApplicable >= totalApplicable;
+    const fourHoursAgo = new Date(now.getTime() - 4 * 60 * 60 * 1000);
+
+    // Evitar repetir ejercicios respondidos correctamente en las últimas 4 horas (si el módulo no está completo)
+    const freshCandidates = isCompleted
+      ? candidates
+      : candidates.filter((c) => {
+          const prog = c.progress[0];
+          if (!prog) return true;
+          const recentlyCorrect = prog.masteryLevel >= 1 && prog.lastAnsweredAt >= fourHoursAgo;
+          return !recentlyCorrect;
+        });
+
+    const workingPool = freshCandidates.length >= 6 ? freshCandidates : candidates;
+
+    const prioritized = [...workingPool].sort((a, b) => {
       const pa = a.progress[0];
       const pb = b.progress[0];
 
@@ -243,12 +221,8 @@ export async function learnRoutes(app: FastifyInstance): Promise<void> {
       return Math.random() - 0.5;
     });
 
-    const selected = prioritized.slice(0, 6);
-    const totalApplicable = candidates.length;
-    const masteredApplicable = candidates.filter(
-      (c) => (c.progress[0]?.masteryLevel ?? 0) >= 1,
-    ).length;
-    const isCompleted = totalApplicable > 0 && masteredApplicable >= totalApplicable;
+    // Diversidad temática: máximo 1 ejercicio por articleId en la sesión de 6 preguntas
+    const selected = selectDiverseByArticle(prioritized, 6);
 
     return reply.code(200).send({
       mode: isCompleted ? 'reinforce' : 'module',
@@ -257,7 +231,7 @@ export async function learnRoutes(app: FastifyInstance): Promise<void> {
         title: mod.title,
         orderIndex: mod.orderIndex,
       },
-      exercises: selected.map(formatSessionExercise),
+      exercises: selected.map(renderDynamicExercise),
     });
   });
 
@@ -294,7 +268,7 @@ export async function learnRoutes(app: FastifyInstance): Promise<void> {
         title: 'Repaso Inteligente',
         orderIndex: 0,
       },
-      exercises: dueProgress.map((item) => formatSessionExercise(item.exercise)),
+      exercises: dueProgress.map((item) => renderDynamicExercise(item.exercise)),
     });
   });
 

@@ -11,11 +11,22 @@ export const MODULE_3_EXERCISES: SeedExercise[] = [
     imageUrl: '/assets/exercises/m3_zona_escolar.jpg',
     questionText:
       'En zonas escolares, hospitalarias o de alta concentración peatonal, la velocidad máxima permitida es de ___ km/h.',
+    questionVariants: [
+      'Cuando pasas frente a una escuela, colegio u hospital en horario de clases o visitas, debes bajar tu velocidad a ___ km/h.',
+      'Según el Artículo 110 del Reglamento, en áreas escolares y hospitales el límite máximo permitido es de ___ km/h.',
+    ],
     options: [
       { id: 'a', text: '25 a 30' },
       { id: 'b', text: '50 a 60' },
       { id: 'c', text: '70 a 80' },
       { id: 'd', text: '45 a 55' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: '50 a 60' },
+      { id: 'd2', text: '70 a 80' },
+      { id: 'd3', text: '45 a 55' },
+      { id: 'd4', text: '60 a 70' },
+      { id: 'd5', text: '80 a 90' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -49,11 +60,22 @@ export const MODULE_3_EXERCISES: SeedExercise[] = [
     type: 'SCENARIO',
     questionText:
       'Cuando vas a cambiar de carril en una avenida con tráfico fluido, ¿en qué momento debes poner tus pidevías?',
+    questionVariants: [
+      'Si vas a doblar en la próxima esquina o incorporarte a otro carril, ¿cuándo debes encender las luces direccionales?',
+      'Antes de iniciar un viraje o cambiarte de carril, ¿cómo y cuándo exige la ley que avises a los demás conductores?',
+    ],
     options: [
       { id: 'a', text: 'Con suficiente anticipación antes de iniciar el movimiento' },
       { id: 'b', text: 'Justo cuando ya estás a mitad del otro carril' },
       { id: 'c', text: 'Únicamente de noche' },
       { id: 'd', text: 'Solo si hay un agente de tránsito cerca' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Justo cuando ya estás a mitad del otro carril' },
+      { id: 'd2', text: 'Únicamente de noche o con lluvia' },
+      { id: 'd3', text: 'Solo si ves un agente de tránsito cerca' },
+      { id: 'd4', text: 'Después de completar el giro' },
+      { id: 'd5', text: 'No es necesario si miras por el espejo' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -69,11 +91,22 @@ export const MODULE_3_EXERCISES: SeedExercise[] = [
     type: 'CLOZE',
     questionText:
       'De acuerdo con el Artículo 154 del Reglamento de Tránsito, está prohibido estacionar en esquinas a menos de ___ metros de la intersección.',
+    questionVariants: [
+      'Para no tapar la visibilidad en un cruce de calles, la distancia mínima que debes dejar libre al parquear cerca de una esquina es de ___ metros.',
+      'Según la norma de estacionamiento en Guatemala, no puedes dejar tu vehículo a menos de ___ metros de una esquina.',
+    ],
     options: [
       { id: 'a', text: '5' },
       { id: 'b', text: '1' },
       { id: 'c', text: '15' },
       { id: 'd', text: '20' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: '1' },
+      { id: 'd2', text: '15' },
+      { id: 'd3', text: '20' },
+      { id: 'd4', text: '2' },
+      { id: 'd5', text: '30' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -109,11 +142,22 @@ export const MODULE_3_EXERCISES: SeedExercise[] = [
     type: 'SCENARIO',
     questionText:
       'Si manejas un carro particular en carretera abierta sin señales especiales, ¿cuál es la velocidad máxima permitida?',
+    questionVariants: [
+      'Cuando viajas en un automóvil liviano o pickup por una autopista o carretera interdepartamental, ¿cuál es el rango máximo legal?',
+      'De acuerdo con el Artículo 111, ¿hasta qué velocidad puede circular un vehículo liviano en carretera abierta?',
+    ],
     options: [
       { id: 'a', text: 'Entre 80 y 90 km/h según la señalización del tramo' },
       { id: 'b', text: 'Hasta 130 km/h en el carril izquierdo' },
       { id: 'c', text: 'Máximo 40 km/h' },
       { id: 'd', text: 'Sin límite de velocidad en autopista' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Hasta 130 km/h en el carril izquierdo' },
+      { id: 'd2', text: 'Máximo 40 km/h' },
+      { id: 'd3', text: 'Sin límite de velocidad en autopista' },
+      { id: 'd4', text: 'Hasta 110 km/h siempre' },
+      { id: 'd5', text: 'Máximo 50 km/h' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -129,11 +173,22 @@ export const MODULE_3_EXERCISES: SeedExercise[] = [
     type: 'CLOZE',
     questionText:
       'En vías urbanas principales donde no exista otra señalización específica, el límite máximo de velocidad es de ___ km/h.',
+    questionVariants: [
+      'Al manejar por un bulevar o calzada principal de la ciudad sin rótulos distintos, la velocidad máxima permitida es de ___ km/h.',
+      'Según el Artículo 110 del Reglamento, en arterias urbanas principales no puedes exceder los ___ km/h.',
+    ],
     options: [
       { id: 'a', text: '60' },
       { id: 'b', text: '80' },
       { id: 'c', text: '90' },
       { id: 'd', text: '25' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: '80' },
+      { id: 'd2', text: '90' },
+      { id: 'd3', text: '25' },
+      { id: 'd4', text: '100' },
+      { id: 'd5', text: '15' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -149,11 +204,22 @@ export const MODULE_3_EXERCISES: SeedExercise[] = [
     type: 'SCENARIO',
     questionText:
       'Si necesitas parar 3 minutos para recoger un paquete y solo hay espacio frente a una rampa para silla de ruedas, ¿puedes estacionarte ahí?',
+    questionVariants: [
+      'Un conductor deja su vehículo estacionado frente a un hidrante o rampa de discapacidad "solo por dos minutos". ¿Es legal?',
+      'Si encuentras un espacio libre frente a un paso de cebra o una rampa peatonal, ¿está permitido parquear con intermitentes?',
+    ],
     options: [
       { id: 'a', text: 'No, el Art. 154 prohíbe estacionar frente a rampas, hidrantes y pasos peatonales' },
       { id: 'b', text: 'Sí, si dejas encendidas las luces de emergencia' },
       { id: 'c', text: 'Sí, mientras no bajes del vehículo por más de 5 minutos' },
       { id: 'd', text: 'Solo si es en horario nocturno' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Sí, si dejas encendidas las luces de emergencia' },
+      { id: 'd2', text: 'Sí, mientras no bajes del carro por más de 5 minutos' },
+      { id: 'd3', text: 'Solo si es en horario nocturno' },
+      { id: 'd4', text: 'Sí, si no hay bordillo pintado de amarillo' },
+      { id: 'd5', text: 'Únicamente los fines de semana' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -191,11 +257,22 @@ export const MODULE_3_EXERCISES: SeedExercise[] = [
     type: 'CLOZE',
     questionText:
       'Todo vehículo debe circular con sus luces encendidas desde las ___ hasta las 6:00 a.m., o de día ante lluvia intensa o neblina.',
+    questionVariants: [
+      'El horario obligatorio para encender las luces de tu vehículo inicia a las ___ y termina a las 6:00 de la mañana.',
+      'Aunque haya alumbrado público, la ley exige encender las luces de tu carro desde las ___ hasta el amanecer.',
+    ],
     options: [
       { id: 'a', text: '18:00 horas (6:00 p.m.)' },
       { id: 'b', text: '20:00 horas (8:00 p.m.)' },
       { id: 'c', text: '22:00 horas (10:00 p.m.)' },
       { id: 'd', text: '16:00 horas (4:00 p.m.)' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: '20:00 horas (8:00 p.m.)' },
+      { id: 'd2', text: '22:00 horas (10:00 p.m.)' },
+      { id: 'd3', text: '16:00 horas (4:00 p.m.)' },
+      { id: 'd4', text: '19:30 horas (7:30 p.m.)' },
+      { id: 'd5', text: '21:00 horas (9:00 p.m.)' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -211,11 +288,22 @@ export const MODULE_3_EXERCISES: SeedExercise[] = [
     type: 'CLOZE',
     questionText:
       'En carretera, cuando te cruzas de noche con otro carro de frente, debes cambiar de luz alta a luz baja al menos a ___ metros de distancia.',
+    questionVariants: [
+      'Para no encandilar al conductor que viene en sentido contrario por carretera, debes bajar las luces altas al menos a ___ metros.',
+      'Según el Artículo 46, el cambio de luz alta a baja en carretera debe hacerse mínimo a ___ metros antes de cruzarse.',
+    ],
     options: [
       { id: 'a', text: '150' },
       { id: 'b', text: '20' },
       { id: 'c', text: '50' },
       { id: 'd', text: '10' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: '20' },
+      { id: 'd2', text: '50' },
+      { id: 'd3', text: '10' },
+      { id: 'd4', text: '30' },
+      { id: 'd5', text: '1000' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -267,11 +355,22 @@ export const MODULE_3_EXERCISES: SeedExercise[] = [
     type: 'SCENARIO',
     questionText:
       'Hay tráfico detenido frente a un hospital y el carro de adelante tarda 3 segundos en arrancar. ¿Es correcto tocar la bocina insistentemente?',
+    questionVariants: [
+      'Si estás en un embotellamiento frente a una escuela o clínica, ¿para qué únicamente permite el Reglamento usar la bocina?',
+      'Un conductor toca el claxon repetidamente para apurar al carro de adelante en un semáforo. ¿Qué establece el Art. 50?',
+    ],
     options: [
       { id: 'a', text: 'No, el Art. 50 prohíbe el uso innecesario de la bocina, especialmente frente a hospitales y escuelas' },
       { id: 'b', text: 'Sí, para agilizar la fila' },
       { id: 'c', text: 'Sí, si estás en el carril izquierdo' },
       { id: 'd', text: 'Solo después de las 8:00 p.m.' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Sí, para agilizar la fila en hora pico' },
+      { id: 'd2', text: 'Sí, si estás en el carril izquierdo' },
+      { id: 'd3', text: 'Solo después de las 8:00 p.m.' },
+      { id: 'd4', text: 'Sí, dando tres toques cortos' },
+      { id: 'd5', text: 'Únicamente si el vehículo es de transporte público' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -347,11 +446,22 @@ export const MODULE_3_EXERCISES: SeedExercise[] = [
     type: 'CLOZE',
     questionText:
       'Al rebasar a un ciclista o motociclista, todo conductor debe guardar una distancia lateral mínima de seguridad de al menos ___ metros.',
+    questionVariants: [
+      'Cuando pasas al lado de una bicicleta o motocicleta en la calle, debes dejar un espacio lateral libre de al menos ___ metros.',
+      'Para no desestabilizar a un ciclista al adelantarlo, el Artículo 80 exige guardar una separación mínima de ___ metros.',
+    ],
     options: [
       { id: 'a', text: '1.5' },
       { id: 'b', text: '0.3' },
       { id: 'c', text: '0.5' },
       { id: 'd', text: '5.0' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: '0.3' },
+      { id: 'd2', text: '0.5' },
+      { id: 'd3', text: '5.0' },
+      { id: 'd4', text: '0.8' },
+      { id: 'd5', text: '10.0' },
     ],
     correctOptionId: 'a',
     explanation:

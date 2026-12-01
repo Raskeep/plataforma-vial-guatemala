@@ -10,11 +10,22 @@ export const MODULE_2_EXERCISES: SeedExercise[] = [
     type: 'SCENARIO',
     questionText:
       'Si llegas a un cruce donde el semáforo está en verde, pero un agente de la PMT te hace señal de parar, ¿qué debes hacer?',
+    questionVariants: [
+      'En una esquina con semáforo en rojo, un agente de tránsito te hace señas con la mano para que avances. ¿A quién debes obedecer?',
+      'Cuando las indicaciones de un agente de tránsito contradicen la luz del semáforo, ¿cuál es la acción correcta?',
+    ],
     options: [
       { id: 'a', text: 'Detenerte de inmediato, pues las indicaciones del agente prevalecen' },
       { id: 'b', text: 'Avanzar porque el semáforo tiene prioridad sobre el agente' },
       { id: 'c', text: 'Tocar la bocina y cruzar con precaución' },
       { id: 'd', text: 'Girar a la derecha sin detenerte' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Avanzar porque el semáforo tiene prioridad sobre el agente' },
+      { id: 'd2', text: 'Tocar la bocina y cruzar con precaución' },
+      { id: 'd3', text: 'Girar a la derecha sin detenerte' },
+      { id: 'd4', text: 'Esperar a que el semáforo cambie a rojo para moverte' },
+      { id: 'd5', text: 'Cambiar de carril y seguir de largo' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -49,11 +60,22 @@ export const MODULE_2_EXERCISES: SeedExercise[] = [
     imageUrl: '/assets/exercises/m2_rotonda_prioridad.jpg',
     questionText:
       'En una rotonda o redondel, siempre tienen la vía los vehículos que ___ .',
+    questionVariants: [
+      'Al aproximarte a un redondel, debes ceder el paso porque tienen prioridad absoluta quienes ___ .',
+      'De acuerdo con el Reglamento de Tránsito, en cualquier rotonda llevan la vía los carros que ___ .',
+    ],
     options: [
       { id: 'a', text: 'ya se encuentran circulando dentro de la rotonda' },
       { id: 'b', text: 'ingresan desde la avenida más ancha' },
       { id: 'c', text: 'circulan a mayor velocidad' },
       { id: 'd', text: 'vienen por el lado izquierdo fuera del redondel' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'ingresan desde la avenida más ancha' },
+      { id: 'd2', text: 'circulan a mayor velocidad' },
+      { id: 'd3', text: 'vienen por el lado izquierdo fuera del redondel' },
+      { id: 'd4', text: 'tocan la bocina antes de entrar' },
+      { id: 'd5', text: 'conducen vehículos de mayor tamaño' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -69,11 +91,22 @@ export const MODULE_2_EXERCISES: SeedExercise[] = [
     type: 'SCENARIO',
     questionText:
       'Si escuchas una ambulancia acercándose detrás de ti con sirena y luces encendidas, ¿qué debes hacer?',
+    questionVariants: [
+      'Cuando viene una motobomba de bomberos o patrulla con sirena y luces de emergencia atrás de tu carril, ¿cómo debes reaccionar?',
+      'Ante un vehículo de emergencia en servicio con sirena activa, ¿qué maniobra ordena el Reglamento?',
+    ],
     options: [
       { id: 'a', text: 'Orillarte hacia la derecha y detenerte si es necesario para darle paso' },
       { id: 'b', text: 'Acelerar para que la ambulancia te siga' },
       { id: 'c', text: 'Frenar en seco en medio del carril izquierdo' },
       { id: 'd', text: 'Cambiar al carril izquierdo sin señalizar' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Acelerar para que la ambulancia te siga' },
+      { id: 'd2', text: 'Frenar en seco en medio del carril izquierdo' },
+      { id: 'd3', text: 'Cambiar al carril izquierdo sin poner pidevías' },
+      { id: 'd4', text: 'Seguir a la misma velocidad hasta el próximo semáforo' },
+      { id: 'd5', text: 'Subirte a la banqueta del lado izquierdo' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -109,11 +142,22 @@ export const MODULE_2_EXERCISES: SeedExercise[] = [
     type: 'CLOZE',
     questionText:
       'En una intersección sin semáforo ni señales de alto, tiene prioridad el vehículo que se aproxima por ___ .',
+    questionVariants: [
+      'Si llegas a un cruce de dos calles iguales sin rótulos de ALTO ni semáforos, lleva la vía quien viene por ___ .',
+      'Cuando dos vehículos coinciden en una esquina no señalizada, debe pasar primero el que aparece por ___ .',
+    ],
     options: [
       { id: 'a', text: 'la derecha' },
       { id: 'b', text: 'la izquierda' },
       { id: 'c', text: 'el carril central' },
       { id: 'd', text: 'el vehículo de mayor tamaño' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'la izquierda' },
+      { id: 'd2', text: 'el carril central' },
+      { id: 'd3', text: 'el vehículo de mayor tamaño' },
+      { id: 'd4', text: 'quien llegue a mayor velocidad' },
+      { id: 'd5', text: 'quien toque primero la bocina' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -129,11 +173,22 @@ export const MODULE_2_EXERCISES: SeedExercise[] = [
     type: 'SCENARIO',
     questionText:
       'Si te acercas a un cruce a velocidad moderada y el semáforo cambia a amarillo con espacio para frenar sin riesgo, ¿qué debes hacer?',
+    questionVariants: [
+      'Cuando la luz verde del semáforo cambia a amarillo y todavía tienes distancia segura antes de la línea de parada, ¿qué indica la ley?',
+      '¿Qué significa la luz amarilla del semáforo cuando aún puedes detener tu vehículo con seguridad?',
+    ],
     options: [
       { id: 'a', text: 'Detenerte antes de la línea de parada porque advierte cambio próximo a rojo' },
       { id: 'b', text: 'Acelerar al máximo para cruzar antes de que cambie' },
       { id: 'c', text: 'Detenerte justo en medio de la intersección' },
       { id: 'd', text: 'Tocar la bocina y seguir sin reducir velocidad' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Acelerar al máximo para cruzar antes de que cambie' },
+      { id: 'd2', text: 'Detenerte justo en medio de la intersección' },
+      { id: 'd3', text: 'Tocar la bocina y seguir sin bajar la velocidad' },
+      { id: 'd4', text: 'Cambiar de carril bruscamente para pasar primero' },
+      { id: 'd5', text: 'Encender las luces altas para advertir el cruce' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -250,11 +305,22 @@ export const MODULE_2_EXERCISES: SeedExercise[] = [
     imageUrl: '/assets/exercises/signal_alto.svg',
     questionText:
       'Si de noche encuentras un semáforo con luz roja parpadeante, ¿cómo debes pasar?',
+    questionVariants: [
+      'Al llegar a una esquina donde el semáforo tiene luz roja intermitente (o una señal octogonal de ALTO), ¿qué debes hacer?',
+      'Cuando ves una señal de ALTO o un semáforo parpadeando en rojo en un cruce nocturno, ¿cuál es el paso correcto?',
+    ],
     options: [
       { id: 'a', text: 'Realizar alto total, verificar que no vengan vehículos con vía y luego cruzar' },
       { id: 'b', text: 'Seguir de largo sin frenar porque está dañado' },
       { id: 'c', text: 'Esperar hasta que cambie a verde fijo' },
       { id: 'd', text: 'Activar luces altas y acelerar' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Seguir de largo sin frenar porque está dañado' },
+      { id: 'd2', text: 'Esperar detenido hasta que amanezca' },
+      { id: 'd3', text: 'Activar luces altas y acelerar para pasar rápido' },
+      { id: 'd4', text: 'Solo bajar un poco la velocidad sin detenerte' },
+      { id: 'd5', text: 'Tocar la bocina y cruzar sin mirar' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -270,11 +336,22 @@ export const MODULE_2_EXERCISES: SeedExercise[] = [
     type: 'SCENARIO',
     questionText:
       'Si vas bajando por una cuesta estrecha donde no caben dos carros a la par y viene un camión subiendo, ¿quién tiene la vía?',
+    questionVariants: [
+      'En una carretera empinada y angosta de un solo carril, se encuentran un vehículo que sube y otro que baja. ¿Quién tiene prioridad de paso?',
+      'Cuando manejas en una pendiente muy estrecha donde solo cabe un vehículo a la vez, ¿quién pasa primero?',
+    ],
     options: [
       { id: 'a', text: 'El vehículo que asciende (va subiendo) tiene prioridad de paso' },
       { id: 'b', text: 'El vehículo que desciende tiene prioridad' },
       { id: 'c', text: 'El vehículo más liviano siempre pasa primero' },
       { id: 'd', text: 'Ninguno, deben retroceder ambos' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'El vehículo que va bajando tiene prioridad' },
+      { id: 'd2', text: 'El vehículo más liviano siempre pasa primero' },
+      { id: 'd3', text: 'Quien tenga las luces encendidas pasa primero' },
+      { id: 'd4', text: 'El vehículo de menor antigüedad' },
+      { id: 'd5', text: 'Quien toque la bocina primero' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -311,11 +388,22 @@ export const MODULE_2_EXERCISES: SeedExercise[] = [
     imageUrl: '/assets/exercises/signal_ceda.svg',
     questionText:
       'Cuando entras a un paso a desnivel por un carril de aceleración, ¿quién tiene la vía?',
+    questionVariants: [
+      'Si ves la señal triangular de CEDA EL PASO al incorporarte desde una rampa hacia una vía rápida, ¿quién pasa primero?',
+      'Al entrar a una autopista o periférico desde un carril lateral de incorporación, ¿a quién debes cederle el paso?',
+    ],
     options: [
       { id: 'a', text: 'Los vehículos que ya circulan por la vía principal' },
       { id: 'b', text: 'Quien viene ingresando por la rampa' },
       { id: 'c', text: 'Quien toque la bocina primero' },
       { id: 'd', text: 'El vehículo de mayor altura' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Quien viene entrando por la rampa lateral' },
+      { id: 'd2', text: 'Quien toque la bocina primero' },
+      { id: 'd3', text: 'El vehículo de mayor altura' },
+      { id: 'd4', text: 'Quien acelere más rápido en la curva' },
+      { id: 'd5', text: 'Siempre las motocicletas que van por la orilla' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -390,11 +478,22 @@ export const MODULE_2_EXERCISES: SeedExercise[] = [
     type: 'SCENARIO',
     questionText:
       'Si tienes luz verde para cruzar a la derecha, pero hay peatones cruzando la calle a la que vas a entrar, ¿quién pasa primero?',
+    questionVariants: [
+      'Cuando vas a doblar en una esquina con luz verde y encuentras personas cruzando el paso de cebra, ¿qué debes hacer?',
+      'Al girar hacia otra calle donde hay peatones atravesando la calzada, ¿quién tiene prioridad según el Art. 75?',
+    ],
     options: [
       { id: 'a', text: 'Los peatones tienen prioridad de paso; debes esperar a que terminen de cruzar' },
       { id: 'b', text: 'Tú tienes la vía por la luz verde del semáforo' },
       { id: 'c', text: 'Pitas para que el peatón corra' },
       { id: 'd', text: 'Pasas detrás de ellos sin detenerte' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Tú tienes la vía por la luz verde del semáforo' },
+      { id: 'd2', text: 'Pitas para que el peatón corra más rápido' },
+      { id: 'd3', text: 'Pasas pegado detrás de ellos sin detenerte' },
+      { id: 'd4', text: 'Los peatones solo tienen vía si hay puente peatonal' },
+      { id: 'd5', text: 'Aceleras para cruzar antes que ellos' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -450,11 +549,22 @@ export const MODULE_2_EXERCISES: SeedExercise[] = [
     type: 'SCENARIO',
     questionText:
       'El semáforo está en verde para ti, pero los vehículos adelante están completamente detenidos al otro lado del cruce. ¿Debes avanzar?',
+    questionVariants: [
+      'Tienes luz verde, pero ves que la cola de carros no cabe al otro lado de la intersección. ¿Qué debes hacer?',
+      'Para no quedar atravesado estorbando el paso cuando cambie el semáforo, ¿debes entrar al cruce si adelante está trancado?',
+    ],
     options: [
       { id: 'a', text: 'No, debes esperar antes de la línea de parada para no quedar bloqueando la intersección' },
       { id: 'b', text: 'Sí, hay que avanzar hasta donde llegue la cola' },
       { id: 'c', text: 'Sí, para no perder el cambio de luz' },
       { id: 'd', text: 'Solo si conduces transporte pesado' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Sí, hay que avanzar hasta donde llegue la cola' },
+      { id: 'd2', text: 'Sí, para no perder el cambio de luz verde' },
+      { id: 'd3', text: 'Solo si conduces transporte pesado o bus' },
+      { id: 'd4', text: 'Sí, tocando la bocina para que se muevan' },
+      { id: 'd5', text: 'Únicamente si vas en el carril izquierdo' },
     ],
     correctOptionId: 'a',
     explanation:

@@ -11,11 +11,22 @@ export const MODULE_4_EXERCISES: SeedExercise[] = [
     imageUrl: '/assets/exercises/m4_moto_casco.jpg',
     questionText:
       'El conductor y el acompañante de motocicleta están obligados a portar casco protector debidamente abrochado y ___ visible.',
+    questionVariants: [
+      'Además del casco certificado abrochado, quien maneja moto y su acompañante deben usar ___ .',
+      'Para ser visibles de noche o con neblina, los motociclistas están obligados a llevar casco y ___ .',
+    ],
     options: [
       { id: 'a', text: 'chaleco o prenda con material reflectivo' },
       { id: 'b', text: 'guantes de cuero obligatorios' },
       { id: 'c', text: 'rodilleras metálicas' },
       { id: 'd', text: 'lentes oscuros de sol' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'guantes de cuero obligatorios' },
+      { id: 'd2', text: 'rodilleras metálicas' },
+      { id: 'd3', text: 'lentes oscuros de sol' },
+      { id: 'd4', text: 'botas con punta de acero' },
+      { id: 'd5', text: 'cinturón de seguridad' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -49,11 +60,22 @@ export const MODULE_4_EXERCISES: SeedExercise[] = [
     type: 'ARTICLE_MATCH',
     questionText:
       '¿Cuánto es la multa por manejar moto sin casco protector según el Artículo 184 numeral 4?',
+    questionVariants: [
+      'Si un agente detiene a un motociclista o a su pasajero sin casco abrochado, ¿qué multa le corresponde?',
+      '¿Cuál es el monto de la multa vigente en Guatemala por circular en motocicleta sin casco protector?',
+    ],
     options: [
       { id: 'a', text: 'Q500.00' },
       { id: 'b', text: 'Q100.00' },
       { id: 'c', text: 'Q200.00' },
       { id: 'd', text: 'Q300.00' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Q100.00' },
+      { id: 'd2', text: 'Q200.00' },
+      { id: 'd3', text: 'Q300.00' },
+      { id: 'd4', text: 'Q400.00' },
+      { id: 'd5', text: 'Q1,000.00' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -69,11 +91,22 @@ export const MODULE_4_EXERCISES: SeedExercise[] = [
     type: 'SCENARIO',
     questionText:
       'Si manejas tu moto a mediodía con sol despejado, ¿debes llevar encendida la luz delantera?',
+    questionVariants: [
+      'A las 11 de la mañana con día soleado, ¿es obligatorio que una motocicleta lleve prendido su foco delantero?',
+      'Para que los carros puedan verte mejor por los retrovisores durante el día, ¿qué exige la ley sobre la luz de tu moto?',
+    ],
     options: [
       { id: 'a', text: 'Sí, la luz delantera de la motocicleta debe ir encendida de forma permanente' },
       { id: 'b', text: 'No, solo es obligatoria después de las 6:00 p.m.' },
       { id: 'c', text: 'Solo cuando llueve o hay neblina' },
       { id: 'd', text: 'Únicamente en carreteras fuera de la ciudad' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'No, solo es obligatoria después de las 6:00 p.m.' },
+      { id: 'd2', text: 'Solo cuando llueve o hay neblina' },
+      { id: 'd3', text: 'Únicamente en carreteras fuera de la ciudad' },
+      { id: 'd4', text: 'No, para ahorrar la batería de la moto' },
+      { id: 'd5', text: 'Solo en motos mayores de 250 cc' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -89,11 +122,22 @@ export const MODULE_4_EXERCISES: SeedExercise[] = [
     type: 'SCENARIO',
     questionText:
       'Conduces un camión de carga transportando arena o material suelto. ¿Qué exige el Reglamento de Tránsito?',
+    questionVariants: [
+      'Si llevas piedrín, arena o mercadería en un camión abierto, ¿cómo debes transportarla según el Art. 26?',
+      'Antes de salir a carretera con un camión de volteo o plataforma cargada, ¿qué medidas de seguridad exige la ley?',
+    ],
     options: [
       { id: 'a', text: 'Asegurar y cubrir la carga para evitar derrames, y portar cintas reflectivas' },
       { id: 'b', text: 'Circular únicamente por el carril izquierdo' },
       { id: 'c', text: 'No cubrir la carga si el trayecto es corto' },
       { id: 'd', text: 'Retirar las cintas reflectivas laterales' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Circular únicamente por el carril izquierdo' },
+      { id: 'd2', text: 'No cubrir la carga si el trayecto es corto' },
+      { id: 'd3', text: 'Retirar las cintas reflectivas laterales' },
+      { id: 'd4', text: 'Llevar ayudantes sentados sobre la carga' },
+      { id: 'd5', text: 'Apagar las luces traseras durante el día' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -109,11 +153,22 @@ export const MODULE_4_EXERCISES: SeedExercise[] = [
     type: 'CLOZE',
     questionText:
       'Está prohibido transportar en una motocicleta más personas de las autorizadas en ___ .',
+    questionVariants: [
+      'La cantidad máxima de pasajeros que puedes llevar legalmente en una motocicleta está indicada en ___ .',
+      'Si quieres saber cuántas plazas están permitidas en tu moto, debes revisar ___ .',
+    ],
     options: [
       { id: 'a', text: 'la tarjeta de circulación' },
       { id: 'b', text: 'el boleto de ornato' },
       { id: 'c', text: 'el DPI del conductor' },
       { id: 'd', text: 'la factura del casco' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'el boleto de ornato' },
+      { id: 'd2', text: 'el DPI del conductor' },
+      { id: 'd3', text: 'la factura del casco' },
+      { id: 'd4', text: 'el manual de usuario de la moto' },
+      { id: 'd5', text: 'la licencia de conducir' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -129,11 +184,22 @@ export const MODULE_4_EXERCISES: SeedExercise[] = [
     type: 'SCENARIO',
     questionText:
       'Si hay mucho tráfico y otros motociclistas se suben a la banqueta para avanzar, ¿qué dice el Reglamento?',
+    questionVariants: [
+      'En una calle congestionada, ¿puedes subir tu motocicleta a la acera para esquivar la cola de carros?',
+      '¿Qué establece el Artículo 49 cuando un motociclista circula sobre la acera peatonal?',
+    ],
     options: [
       { id: 'a', text: 'Está prohibido circular sobre aceras; debes permanecer en tu carril' },
       { id: 'b', text: 'Se permite subir a la acera si no hay peatones a la vista' },
       { id: 'c', text: 'Está permitido circular en acera a menos de 15 km/h' },
       { id: 'd', text: 'Solo se prohíbe en zonas escolares' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Se permite subir a la acera si no hay peatones a la vista' },
+      { id: 'd2', text: 'Está permitido manejar en acera a menos de 15 km/h' },
+      { id: 'd3', text: 'Solo se prohíbe en zonas escolares' },
+      { id: 'd4', text: 'Puedes hacerlo si llevas las intermitentes puestas' },
+      { id: 'd5', text: 'Está permitido solo para repartidores' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -168,11 +234,22 @@ export const MODULE_4_EXERCISES: SeedExercise[] = [
     type: 'CLOZE',
     questionText:
       'Los vehículos de transporte de carga deben respetar los límites de peso y dimensiones autorizados y portar ___ laterales y traseras.',
+    questionVariants: [
+      'Para ser visibles de noche en carretera, los camiones y furgones de carga deben llevar ___ a los lados y atrás.',
+      'El Artículo 26 exige que todo vehículo de carga respete su peso máximo y lleve ___ laterales y traseras.',
+    ],
     options: [
       { id: 'a', text: 'cintas reflectivas' },
       { id: 'b', text: 'luces estroboscópicas de policía' },
       { id: 'c', text: 'banderines de colores' },
       { id: 'd', text: 'bocinas neumáticas adicionales' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'luces estroboscópicas de policía' },
+      { id: 'd2', text: 'banderines de colores' },
+      { id: 'd3', text: 'bocinas neumáticas adicionales' },
+      { id: 'd4', text: 'lonas de color negro mate' },
+      { id: 'd5', text: 'llantas de repuesto dobles' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -188,11 +265,22 @@ export const MODULE_4_EXERCISES: SeedExercise[] = [
     type: 'SCENARIO',
     questionText:
       'Conduces un autobús extraurbano o camión pesado (Licencia A) en carretera abierta. ¿Cuál es tu rango máximo de velocidad según el Art. 111?',
+    questionVariants: [
+      'Si manejas un bus de pasajeros o un cabezal en autopista, ¿cuál es la velocidad máxima permitida para transporte pesado?',
+      'A diferencia de los carros particulares, ¿qué límite máximo de velocidad aplica a buses extraurbanos y camiones en carretera?',
+    ],
     options: [
       { id: 'a', text: 'De 60 a 70 km/h según la señalización del tramo' },
       { id: 'b', text: 'De 90 a 110 km/h igual que los automóviles' },
       { id: 'c', text: 'Hasta 100 km/h en bajadas' },
       { id: 'd', text: 'Máximo 30 km/h en todo el trayecto' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'De 90 a 110 km/h igual que los automóviles' },
+      { id: 'd2', text: 'Hasta 100 km/h en bajadas' },
+      { id: 'd3', text: 'Máximo 30 km/h en todo el trayecto' },
+      { id: 'd4', text: 'Hasta 120 km/h en rectas' },
+      { id: 'd5', text: 'Máximo 40 km/h' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -347,11 +435,22 @@ export const MODULE_4_EXERCISES: SeedExercise[] = [
     type: 'SCENARIO',
     questionText:
       'Conduces un tráiler o autobús extraurbano (Licencia A) en una carretera de dos carriles por sentido. ¿Por qué carril debes circular normalmente?',
+    questionVariants: [
+      'Cuando manejas un bus o camión de carga en una vía de varios carriles, ¿qué carril te corresponde usar todo el tiempo?',
+      '¿Cuál es el carril obligatorio para vehículos de transporte pesado cuando no están rebasando?',
+    ],
     options: [
       { id: 'a', text: 'Por el carril derecho, usando el izquierdo únicamente para adelantar con seguridad' },
       { id: 'b', text: 'Por el carril izquierdo de forma permanente' },
       { id: 'c', text: 'Por el centro ocupando ambos carriles' },
       { id: 'd', text: 'Por el hombro de terracería' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Por el carril izquierdo de forma permanente' },
+      { id: 'd2', text: 'Por el centro ocupando ambos carriles' },
+      { id: 'd3', text: 'Por el hombro de terracería' },
+      { id: 'd4', text: 'Por cualquier carril si vas a más de 60 km/h' },
+      { id: 'd5', text: 'Por el carril izquierdo cuando vas vacío' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -465,11 +564,22 @@ export const MODULE_4_EXERCISES: SeedExercise[] = [
     type: 'SCENARIO',
     questionText:
       'Trasladas un tractor o retroexcavadora (Licencia E) por un tramo carretero corto. ¿Qué medida de visibilidad es indispensable?',
+    questionVariants: [
+      'Si mueves maquinaria agrícola o industrial lenta por una vía pública, ¿cómo debes advertir a los demás conductores?',
+      'Para trasladar maquinaria pesada con seguridad en carretera, ¿qué equipamiento luminoso y reflectivo debes activar?',
+    ],
     options: [
       { id: 'a', text: 'Portar cintas reflectivas, luces encendidas y señalización de advertencia (luz ámbar)' },
       { id: 'b', text: 'Circular sin luces para no gastar batería' },
       { id: 'c', text: 'Circular en sentido contrario para ver los carros' },
       { id: 'd', text: 'Rebasar vehículos livianos en curvas' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Manejar sin luces para ahorrar batería' },
+      { id: 'd2', text: 'Ir en sentido contrario para ver los carros de frente' },
+      { id: 'd3', text: 'Rebasar carros livianos en curvas' },
+      { id: 'd4', text: 'Usar sirena de policía para abrir paso' },
+      { id: 'd5', text: 'Quitar las cintas reflectivas laterales' },
     ],
     correctOptionId: 'a',
     explanation:

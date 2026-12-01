@@ -3,11 +3,13 @@ import { ExamMode, ExamStatus, LicenseType } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth } from '../lib/auth.js';
-
-interface ExerciseOption {
-  id: string;
-  text: string;
-}
+import {
+  getSourceShortLabel,
+  renderDynamicExercise,
+  selectDiverseByArticle,
+  shuffleArray,
+  type ExerciseOption,
+} from '../utils/exerciseRenderer.js';
 
 interface SnapshotPayload {
   questionOrder: {
@@ -37,22 +39,6 @@ const submitExamSchema = z.object({
     }),
   ),
 });
-
-function shuffleArray<T>(items: T[]): T[] {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
-function getSourceShortLabel(code: string): string {
-  if (code === 'DEC-132-96') return 'Ley 132-96';
-  if (code === 'AG-273-98') return 'Reglamento 273-98';
-  if (code === 'MUN-GUA') return 'EMETRA Guatemala';
-  return code;
-}
 
 function toDayKey(date: Date): string {
   return date.toISOString().slice(0, 10);
@@ -139,36 +125,39 @@ export async function examsRoutes(app: FastifyInstance): Promise<void> {
       });
     }
 
-    // Regla 60% Tronco Común (aplica a las 5 licencias) y 40% Especialidad
+    // Regla 60% Tronco Común / 40% Especialidad con máximo 1 ejercicio por articleId
     const commonPool = shuffleArray(pool.filter((ex) => ex.applicableLicenses.length === 5));
     const specialtyPool = shuffleArray(pool.filter((ex) => ex.applicableLicenses.length < 5));
 
+    const usedArticleIds = new Set<string>();
     const desiredSpecialty = Math.round(targetCount * 0.4);
-    const pickedSpecialty = specialtyPool.slice(0, desiredSpecialty);
+    const pickedSpecialty = selectDiverseByArticle(specialtyPool, desiredSpecialty, usedArticleIds);
     const remainingNeeded = targetCount - pickedSpecialty.length;
-    const pickedCommon = commonPool.slice(0, remainingNeeded);
+    const pickedCommon = selectDiverseByArticle(commonPool, remainingNeeded, usedArticleIds);
 
     let selected = [...pickedSpecialty, ...pickedCommon];
     if (selected.length < targetCount) {
-      const usedIds = new Set(selected.map((item) => item.id));
-      const extras = shuffleArray(pool.filter((item) => !usedIds.has(item.id)));
-      selected = [...selected, ...extras.slice(0, targetCount - selected.length)];
+      const usedExerciseIds = new Set(selected.map((item) => item.id));
+      const extras = shuffleArray(pool.filter((item) => !usedExerciseIds.has(item.id)));
+      const extraDiverse = selectDiverseByArticle(
+        extras,
+        targetCount - selected.length,
+        usedArticleIds,
+      );
+      selected = [...selected, ...extraDiverse];
     }
 
     selected = shuffleArray(selected);
 
     const formattedQuestions = selected.map((ex) => {
-      const rawOptions = Array.isArray(ex.options)
-        ? (ex.options as unknown as ExerciseOption[])
-        : [];
-      const shuffledOptions = shuffleArray(rawOptions);
+      const dynamic = renderDynamicExercise(ex);
       return {
-        id: ex.id,
-        type: ex.type,
-        questionText: ex.questionText,
-        options: shuffledOptions,
-        imageUrl: ex.imageUrl,
-        articleReference: `${getSourceShortLabel(ex.article.source.code)} · Art. ${ex.article.articleNumber}`,
+        id: dynamic.id,
+        type: dynamic.type,
+        questionText: dynamic.questionText,
+        options: dynamic.options,
+        imageUrl: dynamic.imageUrl,
+        articleReference: dynamic.articleReference,
         ...(mode === 'PRACTICE'
           ? {
               correctOptionId: ex.correctOptionId,
@@ -282,8 +271,12 @@ export async function examsRoutes(app: FastifyInstance): Promise<void> {
         const rawOptions = Array.isArray(ex.options)
           ? (ex.options as unknown as ExerciseOption[])
           : [];
+        const rawDistractors = Array.isArray(ex.distractorPool)
+          ? (ex.distractorPool as unknown as ExerciseOption[])
+          : [];
+        const allOptions = [...rawOptions, ...rawDistractors];
         const selectedOptionText =
-          rawOptions.find((o) => o.id === selectedOptionId)?.text ?? null;
+          allOptions.find((o) => o.id === selectedOptionId)?.text ?? null;
         const correctOptionText =
           rawOptions.find((o) => o.id === ex.correctOptionId)?.text ?? '';
 

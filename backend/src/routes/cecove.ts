@@ -5,11 +5,13 @@ import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth, requireRole } from '../lib/auth.js';
 import { validateGuatemalaCui } from '../lib/cui.js';
-
-interface ExerciseOption {
-  id: string;
-  text: string;
-}
+import {
+  getSourceShortLabel,
+  renderDynamicExercise,
+  selectDiverseByArticle,
+  shuffleArray,
+  type ExerciseOption,
+} from '../utils/exerciseRenderer.js';
 
 interface SnapshotPayload {
   questionOrder: {
@@ -44,22 +46,6 @@ function generateCertificateFolio(): string {
 function maskCui(cui: string): string {
   if (cui.length !== 13) return '*************';
   return `${cui.slice(0, 4)}*****${cui.slice(-4)}`;
-}
-
-function shuffleArray<T>(items: T[]): T[] {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
-function getSourceShortLabel(code: string): string {
-  if (code === 'DEC-132-96') return 'Ley 132-96';
-  if (code === 'AG-273-98') return 'Reglamento 273-98';
-  if (code === 'MUN-GUA') return 'EMETRA Guatemala';
-  return code;
 }
 
 const createSessionSchema = z.object({
@@ -399,7 +385,7 @@ export async function cecoveRoutes(app: FastifyInstance): Promise<void> {
       });
     }
 
-    // Ensamblar nuevo examen oficial 60% tronco común / 40% especialidad (20 preguntas)
+    // Ensamblar nuevo examen oficial 60% tronco común / 40% especialidad (máx 1 por articleId)
     const targetCount = 20;
     const pool = await prisma.exercise.findMany({
       where: { applicableLicenses: { has: session.licenseType } },
@@ -409,25 +395,37 @@ export async function cecoveRoutes(app: FastifyInstance): Promise<void> {
     const commonPool = shuffleArray(pool.filter((ex) => ex.applicableLicenses.length === 5));
     const specialtyPool = shuffleArray(pool.filter((ex) => ex.applicableLicenses.length < 5));
 
-    const pickedSpecialty = specialtyPool.slice(0, Math.round(targetCount * 0.4));
-    const pickedCommon = commonPool.slice(0, targetCount - pickedSpecialty.length);
+    const usedArticleIds = new Set<string>();
+    const pickedSpecialty = selectDiverseByArticle(
+      specialtyPool,
+      Math.round(targetCount * 0.4),
+      usedArticleIds,
+    );
+    const pickedCommon = selectDiverseByArticle(
+      commonPool,
+      targetCount - pickedSpecialty.length,
+      usedArticleIds,
+    );
     let selected = [...pickedSpecialty, ...pickedCommon];
     if (selected.length < targetCount) {
       const used = new Set(selected.map((s) => s.id));
       const extras = shuffleArray(pool.filter((p) => !used.has(p.id)));
-      selected = [...selected, ...extras.slice(0, targetCount - selected.length)];
+      selected = [
+        ...selected,
+        ...selectDiverseByArticle(extras, targetCount - selected.length, usedArticleIds),
+      ];
     }
     selected = shuffleArray(selected);
 
     const formattedQuestions = selected.map((ex) => {
-      const rawOpts = Array.isArray(ex.options) ? (ex.options as unknown as ExerciseOption[]) : [];
+      const dynamic = renderDynamicExercise(ex);
       return {
-        id: ex.id,
-        type: ex.type,
-        questionText: ex.questionText,
-        options: shuffleArray(rawOpts),
-        imageUrl: ex.imageUrl,
-        articleReference: `${getSourceShortLabel(ex.article.source.code)} · Art. ${ex.article.articleNumber}`,
+        id: dynamic.id,
+        type: dynamic.type,
+        questionText: dynamic.questionText,
+        options: dynamic.options,
+        imageUrl: dynamic.imageUrl,
+        articleReference: dynamic.articleReference,
       };
     });
 

@@ -10,11 +10,22 @@ export const MODULE_5_EXERCISES: SeedExercise[] = [
     type: 'ARTICLE_MATCH',
     questionText:
       '¿Cuánto es la multa por no usar cinturón de seguridad o parquear en lugar prohibido según el Art. 181?',
+    questionVariants: [
+      'Si un agente te detiene porque tú o tu copiloto no llevan puesto el cinturón de seguridad, ¿de cuánto es la multa?',
+      '¿Qué monto establece el Artículo 181 del Reglamento por parquear en lugar prohibido o no portar la tarjeta de circulación?',
+    ],
     options: [
       { id: 'a', text: 'Q200.00' },
       { id: 'b', text: 'Q100.00' },
       { id: 'c', text: 'Q400.00' },
       { id: 'd', text: 'Q500.00' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Q100.00' },
+      { id: 'd2', text: 'Q400.00' },
+      { id: 'd3', text: 'Q500.00' },
+      { id: 'd4', text: 'Q300.00' },
+      { id: 'd5', text: 'Q1,000.00' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -30,11 +41,22 @@ export const MODULE_5_EXERCISES: SeedExercise[] = [
     type: 'CLOZE',
     questionText:
       'No respetar la luz roja del semáforo, ignorar una señal de ALTO o conducir con licencia vencida conlleva una multa de ___ .',
+    questionVariants: [
+      'Si te pasas un semáforo en rojo o haces un giro en U donde está prohibido, la multa según el Art. 182 es de ___ .',
+      'Manejar con la licencia vencida o no hacer el alto reglamentario se castiga con una multa de ___ .',
+    ],
     options: [
       { id: 'a', text: 'Q300.00' },
       { id: 'b', text: 'Q100.00' },
       { id: 'c', text: 'Q200.00' },
       { id: 'd', text: 'Q1,000.00' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Q100.00' },
+      { id: 'd2', text: 'Q200.00' },
+      { id: 'd3', text: 'Q1,000.00' },
+      { id: 'd4', text: 'Q400.00' },
+      { id: 'd5', text: 'Q500.00' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -50,11 +72,22 @@ export const MODULE_5_EXERCISES: SeedExercise[] = [
     type: 'SCENARIO',
     questionText:
       'Si manejas hablando por celular con el teléfono en la mano sin manos libres, ¿qué multa te pueden poner?',
+    questionVariants: [
+      'Vas conduciendo por la Calzada Aguilar Batres y contestas una llamada sosteniendo el teléfono en la oreja. ¿Qué sanción te aplica?',
+      'Un agente de tránsito te observa chateando o manipulando el celular mientras manejas en el tráfico. ¿Cuál es la multa correspondiente?',
+    ],
     options: [
       { id: 'a', text: 'Multa de Q400.00 (Art. 183)' },
       { id: 'b', text: 'Multa de Q100.00 (Art. 180)' },
       { id: 'c', text: 'Solo llamada de atención verbal' },
       { id: 'd', text: 'Multa de Q5,000.00 (Art. 185)' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Multa de Q100.00 (Art. 180)' },
+      { id: 'd2', text: 'Solo llamada de atención verbal' },
+      { id: 'd3', text: 'Multa de Q5,000.00 (Art. 185)' },
+      { id: 'd4', text: 'Multa de Q200.00 (Art. 181)' },
+      { id: 'd5', text: 'Consignación inmediata del vehículo al predio' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -70,11 +103,22 @@ export const MODULE_5_EXERCISES: SeedExercise[] = [
     type: 'ARTICLE_MATCH',
     questionText:
       '¿Qué artículo del Reglamento 273-98 sanciona con Q500.00 exceder límites de velocidad, circular en contra de la vía o manejar sin licencia?',
+    questionVariants: [
+      'Identifica la norma del Reglamento de Tránsito que fija una multa de Q500.00 por ir a exceso de velocidad, sin placas o en sentido contrario:',
+      '¿En qué artículo del Acuerdo Gubernativo 273-98 se establecen las multas de Q500.00 por conducir sin licencia o rebasar el límite de velocidad?',
+    ],
     options: [
       { id: 'a', text: 'Reglamento 273-98 · Art. 184' },
       { id: 'b', text: 'Reglamento 273-98 · Art. 180' },
       { id: 'c', text: 'Reglamento 273-98 · Art. 181' },
       { id: 'd', text: 'Ley 132-96 · Art. 39' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Reglamento 273-98 · Art. 180' },
+      { id: 'd2', text: 'Reglamento 273-98 · Art. 181' },
+      { id: 'd3', text: 'Ley 132-96 · Art. 39' },
+      { id: 'd4', text: 'Reglamento 273-98 · Art. 182' },
+      { id: 'd5', text: 'Reglamento 273-98 · Art. 185' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -90,11 +134,22 @@ export const MODULE_5_EXERCISES: SeedExercise[] = [
     type: 'SCENARIO',
     questionText:
       'Si en una revisión un agente comprueba que no llevas extintor ni triángulo reflectivo en tu carro, ¿de cuánto es la multa?',
+    questionVariants: [
+      'En un puesto de control en carretera revisan tu baúl y notan que te falta la llanta de repuesto y el triángulo de seguridad. ¿Qué multa te aplican?',
+      '¿Cuál es el monto de la sanción si conduces tu vehículo particular sin portar el equipo básico obligatorio (extintor vigente y triángulos)?',
+    ],
     options: [
       { id: 'a', text: 'Multa de Q100.00 según el Art. 180' },
       { id: 'b', text: 'Consignación inmediata al predio' },
       { id: 'c', text: 'Multa de Q500.00 según el Art. 184' },
       { id: 'd', text: 'Suspensión de licencia por 6 meses' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Consignación inmediata al predio' },
+      { id: 'd2', text: 'Multa de Q500.00 según el Art. 184' },
+      { id: 'd3', text: 'Suspensión de licencia por 6 meses' },
+      { id: 'd4', text: 'Multa de Q300.00 según el Art. 182' },
+      { id: 'd5', text: 'Retención de la tarjeta de circulación' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -111,11 +166,22 @@ export const MODULE_5_EXERCISES: SeedExercise[] = [
     imageUrl: '/assets/exercises/m5_cepo_multa.jpg',
     questionText:
       'Si dejaste tu carro parqueado sobre una banqueta o línea amarilla en la Ciudad de Guatemala y EMETRA le puso cepo, ¿qué debes hacer?',
+    questionVariants: [
+      'Estacionaste frente a un hidrante o en zona prohibida en Zona 10 y al regresar encuentras un cepo municipal en tu llanta. ¿Cuál es el procedimiento correcto?',
+      'Si la PMT inmoviliza tu vehículo con cepo por mal estacionamiento, ¿cómo se libera legalmente el carro?',
+    ],
     options: [
       { id: 'a', text: 'Pagar la multa municipal (Q500.00) para que la autoridad retire el cepo' },
       { id: 'b', text: 'Cortar el cepo por cuenta propia y retirarte' },
       { id: 'c', text: 'Esperar 24 horas para que se desbloquee solo' },
       { id: 'd', text: 'Circular lentamente con el cepo puesto' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Cortar el cepo por cuenta propia y retirarte' },
+      { id: 'd2', text: 'Esperar 24 horas para que se desbloquee solo' },
+      { id: 'd3', text: 'Circular lentamente con el cepo puesto' },
+      { id: 'd4', text: 'Cambiar la llanta por la de repuesto y llevarte el cepo' },
+      { id: 'd5', text: 'Firmar una declaración jurada en el lugar sin pagar multa' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -149,11 +215,22 @@ export const MODULE_5_EXERCISES: SeedExercise[] = [
     type: 'CLOZE',
     questionText:
       'Circular en horario nocturno sin las luces encendidas conlleva una multa de ___ según el Artículo 183 del Reglamento de Tránsito.',
+    questionVariants: [
+      'Si manejas de noche con los faros apagados, el Art. 183 establece una sanción económica de ___ .',
+      'De acuerdo con el Artículo 183 del Reglamento 273-98, transitar sin luces encendidas en horario nocturno se multa con ___ .',
+    ],
     options: [
       { id: 'a', text: 'Q400.00' },
       { id: 'b', text: 'Q100.00' },
       { id: 'c', text: 'Q200.00' },
       { id: 'd', text: 'Q300.00' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Q100.00' },
+      { id: 'd2', text: 'Q200.00' },
+      { id: 'd3', text: 'Q300.00' },
+      { id: 'd4', text: 'Q500.00' },
+      { id: 'd5', text: 'Q1,000.00' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -169,11 +246,22 @@ export const MODULE_5_EXERCISES: SeedExercise[] = [
     type: 'SCENARIO',
     questionText:
       'Si por no dar la vuelta a la cuadra te metes media cuadra en contra de la vía, ¿qué multa te aplica?',
+    questionVariants: [
+      'Para ahorrarte tráfico en una calle de un solo sentido en Zona 1, decides avanzar en sentido contrario unos metros. ¿Qué sanción establece el Reglamento?',
+      'Un piloto ingresa en contra de la vía en un callejón señalizado. ¿De cuánto es la multa que impone el Art. 184?',
+    ],
     options: [
       { id: 'a', text: 'Multa de Q500.00 según el Art. 184' },
       { id: 'b', text: 'Multa de Q100.00 según el Art. 180' },
       { id: 'c', text: 'Multa de Q200.00 según el Art. 181' },
       { id: 'd', text: 'Ninguna si vas con luces intermitentes' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Multa de Q100.00 según el Art. 180' },
+      { id: 'd2', text: 'Multa de Q200.00 según el Art. 181' },
+      { id: 'd3', text: 'Ninguna si vas con luces intermitentes' },
+      { id: 'd4', text: 'Multa de Q300.00 según el Art. 182' },
+      { id: 'd5', text: 'Multa de Q400.00 según el Art. 183' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -249,11 +337,22 @@ export const MODULE_5_EXERCISES: SeedExercise[] = [
     type: 'SCENARIO',
     questionText:
       'Recibes una boleta de multa con un error evidente de placa o lugar donde nunca estuviste. ¿Qué derecho te otorga el Art. 35?',
+    questionVariants: [
+      'Consultas en línea tus multas y aparece una remisión en un municipio que no has visitado y con foto de otro carro. ¿Qué puedes hacer según el Art. 35?',
+      'Si consideras que una multa de tránsito fue impuesta por error o injustamente, ¿qué recurso te garantiza la Ley 132-96?',
+    ],
     options: [
       { id: 'a', text: 'Impugnar formalmente la boleta ante la autoridad administrativa competente dentro del plazo legal' },
       { id: 'b', text: 'Romper la boleta para anularla automáticamente' },
       { id: 'c', text: 'No existe ningún mecanismo de impugnación' },
       { id: 'd', text: 'Cambiar las placas del vehículo' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Romper la boleta para anularla automáticamente' },
+      { id: 'd2', text: 'No existe ningún mecanismo de impugnación' },
+      { id: 'd3', text: 'Cambiar las placas del vehículo' },
+      { id: 'd4', text: 'Ignorar la multa hasta que prescriba en 30 días' },
+      { id: 'd5', text: 'Pagar primero y demandar al agente penalmente' },
     ],
     correctOptionId: 'a',
     explanation:
@@ -406,11 +505,22 @@ export const MODULE_5_EXERCISES: SeedExercise[] = [
     type: 'SCENARIO',
     questionText:
       'Tu licencia venció hace 2 meses y aún no la has renovado. Si te detienen conduciendo, ¿qué multa aplica el Art. 182?',
+    questionVariants: [
+      'En un retén de tránsito entregas tu licencia, pero el agente verifica que expiró hace varias semanas. ¿De cuánto es la multa?',
+      '¿Qué sanción económica establece el Art. 182 por manejar un vehículo teniendo la licencia de conducir vencida?',
+    ],
     options: [
       { id: 'a', text: 'Q300.00' },
       { id: 'b', text: 'Q100.00' },
       { id: 'c', text: 'Q500.00' },
       { id: 'd', text: 'Ninguna hasta los 6 meses' },
+    ],
+    distractorPool: [
+      { id: 'd1', text: 'Q100.00' },
+      { id: 'd2', text: 'Q500.00' },
+      { id: 'd3', text: 'Ninguna hasta los 6 meses' },
+      { id: 'd4', text: 'Q200.00' },
+      { id: 'd5', text: 'Q400.00' },
     ],
     correctOptionId: 'a',
     explanation:
