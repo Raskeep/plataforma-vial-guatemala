@@ -40,13 +40,20 @@ export interface SessionExercise {
 }
 
 export interface LearnSessionResponse {
-  mode: 'module' | 'review';
+  mode: 'module' | 'reinforce' | 'review';
   module: {
     id: string;
     title: string;
     orderIndex: number;
   };
   exercises: SessionExercise[];
+}
+
+export interface CompleteSessionResponse {
+  passed: boolean;
+  correctCount: number;
+  total: number;
+  advanced: boolean;
 }
 
 export interface AnswerResponse {

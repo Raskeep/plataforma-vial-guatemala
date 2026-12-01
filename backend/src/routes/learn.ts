@@ -11,6 +11,19 @@ interface ExerciseOption {
 const answerBodySchema = z.object({
   exerciseId: z.string().uuid('Identificador de ejercicio inválido.'),
   selectedOptionId: z.string().min(1, 'Debes seleccionar una opción.'),
+  deferMastery: z.boolean().optional().default(false),
+  isReinforce: z.boolean().optional().default(false),
+});
+
+const completeSessionSchema = z.object({
+  moduleId: z.string().uuid('Identificador de módulo inválido.'),
+  isReinforce: z.boolean().optional().default(false),
+  results: z.array(
+    z.object({
+      exerciseId: z.string().uuid(),
+      isCorrect: z.boolean(),
+    }),
+  ),
 });
 
 const moduleParamsSchema = z.object({
@@ -231,9 +244,14 @@ export async function learnRoutes(app: FastifyInstance): Promise<void> {
     });
 
     const selected = prioritized.slice(0, 6);
+    const totalApplicable = candidates.length;
+    const masteredApplicable = candidates.filter(
+      (c) => (c.progress[0]?.masteryLevel ?? 0) >= 1,
+    ).length;
+    const isCompleted = totalApplicable > 0 && masteredApplicable >= totalApplicable;
 
     return reply.code(200).send({
-      mode: 'module',
+      mode: isCompleted ? 'reinforce' : 'module',
       module: {
         id: mod.id,
         title: mod.title,
@@ -289,7 +307,7 @@ export async function learnRoutes(app: FastifyInstance): Promise<void> {
       });
     }
 
-    const { exerciseId, selectedOptionId } = parsed.data;
+    const { exerciseId, selectedOptionId, deferMastery, isReinforce } = parsed.data;
 
     const exercise = await prisma.exercise.findUnique({
       where: { id: exerciseId },
@@ -325,7 +343,15 @@ export async function learnRoutes(app: FastifyInstance): Promise<void> {
       });
 
       const currentMastery = existingProgress?.masteryLevel ?? 0;
-      const nextMastery = isCorrect ? Math.min(3, currentMastery + 1) : 0;
+      let nextMastery = currentMastery;
+      if (!deferMastery) {
+        if (isCorrect) {
+          nextMastery = Math.min(3, currentMastery + 1);
+        } else {
+          // En modo refuerzo nunca retrocede el nivel dominado (>= 1)
+          nextMastery = isReinforce ? Math.max(1, currentMastery) : 0;
+        }
+      }
       const daysToAdd = nextMastery === 1 ? 1 : nextMastery === 2 ? 3 : 7;
       const nextReviewAt = isCorrect
         ? new Date(now.getTime() + daysToAdd * 86_400_000)
@@ -402,6 +428,76 @@ export async function learnRoutes(app: FastifyInstance): Promise<void> {
         audioEnabled: result.updatedProfile.audioEnabled,
         municipality: result.updatedProfile.municipality,
       },
+    });
+  });
+
+  app.post('/api/learn/complete-session', { preHandler: [requireAuth] }, async (request, reply) => {
+    const parsed = completeSessionSchema.safeParse(request.body);
+    if (!parsed.success) {
+      return reply.code(400).send({
+        error: 'Datos inválidos',
+        message: 'No se pudo procesar el resumen de la lección.',
+      });
+    }
+
+    const { results, isReinforce } = parsed.data;
+    const total = results.length;
+    const correctCount = results.filter((r) => r.isCorrect).length;
+    const passed = total > 0 && correctCount > total / 2;
+    const now = new Date();
+
+    if (passed && !isReinforce) {
+      await prisma.$transaction(async (tx) => {
+        for (const item of results) {
+          const existing = await tx.userExerciseProgress.findUnique({
+            where: {
+              userId_exerciseId: {
+                userId: request.user.sub,
+                exerciseId: item.exerciseId,
+              },
+            },
+          });
+
+          const currentMastery = existing?.masteryLevel ?? 0;
+          const nextMastery = item.isCorrect
+            ? Math.min(3, Math.max(1, currentMastery + 1))
+            : currentMastery;
+          const daysToAdd = nextMastery === 1 ? 1 : nextMastery === 2 ? 3 : 7;
+          const nextReviewAt = item.isCorrect
+            ? new Date(now.getTime() + daysToAdd * 86_400_000)
+            : now;
+
+          await tx.userExerciseProgress.upsert({
+            where: {
+              userId_exerciseId: {
+                userId: request.user.sub,
+                exerciseId: item.exerciseId,
+              },
+            },
+            update: {
+              masteryLevel: nextMastery,
+              nextReviewAt,
+              lastAnsweredAt: now,
+            },
+            create: {
+              userId: request.user.sub,
+              exerciseId: item.exerciseId,
+              attempts: 1,
+              correctCount: item.isCorrect ? 1 : 0,
+              masteryLevel: nextMastery,
+              nextReviewAt,
+              lastAnsweredAt: now,
+            },
+          });
+        }
+      });
+    }
+
+    return reply.code(200).send({
+      passed,
+      correctCount,
+      total,
+      advanced: passed && !isReinforce,
     });
   });
 

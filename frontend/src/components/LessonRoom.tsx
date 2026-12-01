@@ -14,6 +14,7 @@ import { useAuth } from '../context/AuthContext';
 import { apiFetch, ApiError } from '../lib/api';
 import type {
   AnswerResponse,
+  CompleteSessionResponse,
   ExerciseType,
   LearnSessionResponse,
   SessionExercise,
@@ -59,6 +60,10 @@ export function LessonRoom({ session, onExit }: LessonRoomProps) {
   const [error, setError] = useState<string | null>(null);
   const [correctTotal, setCorrectTotal] = useState(0);
   const [xpEarned, setXpEarned] = useState(0);
+  const [sessionResults, setSessionResults] = useState<
+    { exerciseId: string; isCorrect: boolean }[]
+  >([]);
+  const [sessionOutcome, setSessionOutcome] = useState<CompleteSessionResponse | null>(null);
   const [finished, setFinished] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [refilling, setRefilling] = useState(false);
@@ -105,11 +110,17 @@ export function LessonRoom({ session, onExit }: LessonRoomProps) {
         body: JSON.stringify({
           exerciseId: currentExercise.id,
           selectedOptionId,
+          deferMastery: session.mode === 'module',
+          isReinforce: session.mode === 'reinforce',
         }),
       });
 
       setFeedback(result);
       syncProfile(result.updatedProfile);
+      setSessionResults((prev) => [
+        ...prev,
+        { exerciseId: currentExercise.id, isCorrect: result.isCorrect },
+      ]);
 
       if (audioEnabled) {
         if (result.isCorrect) {
@@ -134,18 +145,38 @@ export function LessonRoom({ session, onExit }: LessonRoomProps) {
     }
   }, [currentExercise, selectedOptionId, submitting, feedback, stopSpeech, syncProfile]);
 
-  const handleContinue = useCallback(() => {
+  const handleContinue = useCallback(async () => {
     stopSpeech();
     setFeedback(null);
     setSelectedOptionId(null);
     setError(null);
 
     if (currentIndex + 1 >= total) {
+      if (session.mode === 'module') {
+        try {
+          const outcome = await apiFetch<CompleteSessionResponse>('/api/learn/complete-session', {
+            method: 'POST',
+            body: JSON.stringify({
+              moduleId: session.module.id,
+              isReinforce: false,
+              results: sessionResults,
+            }),
+          });
+          setSessionOutcome(outcome);
+        } catch {
+          setSessionOutcome({
+            passed: correctTotal > total / 2,
+            correctCount: correctTotal,
+            total,
+            advanced: correctTotal > total / 2,
+          });
+        }
+      }
       setFinished(true);
     } else {
       setCurrentIndex((prev) => prev + 1);
     }
-  }, [currentIndex, total, stopSpeech]);
+  }, [currentIndex, total, stopSpeech, session.mode, session.module.id, sessionResults, correctTotal]);
 
   const handleRefillHearts = async () => {
     setRefilling(true);
@@ -209,13 +240,39 @@ export function LessonRoom({ session, onExit }: LessonRoomProps) {
 
   if (finished) {
     const accuracy = Math.round((correctTotal / total) * 100);
+    const isReinforce = session.mode === 'reinforce';
+    const isModule = session.mode === 'module';
+    const passedMajority = sessionOutcome ? sessionOutcome.passed : correctTotal > total / 2;
+
+    const summaryTitle = isReinforce
+      ? '¡Refuerzo completado!'
+      : isModule && !passedMajority
+        ? 'No alcanzaste la mayoría'
+        : '¡Lección completada!';
+
+    const summarySubtitle = isReinforce
+      ? `${session.module.title} · Tu avance sigue protegido al 100%`
+      : isModule && !passedMajority
+        ? `Necesitas más de la mitad de respuestas correctas para avanzar en ${session.module.title}.`
+        : `${session.module.title}${isModule ? ' · ¡Avance registrado!' : ''}`;
+
     return (
       <div className="mx-auto max-w-lg rounded-2xl border border-slate-200 bg-white p-8 text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
-          <Award className="h-9 w-9" />
+        <div
+          className={`mx-auto flex h-16 w-16 items-center justify-center rounded-2xl ${
+            isModule && !passedMajority && !isReinforce
+              ? 'bg-amber-50 text-amber-600'
+              : 'bg-emerald-50 text-emerald-600'
+          }`}
+        >
+          {isModule && !passedMajority && !isReinforce ? (
+            <XCircle className="h-9 w-9" />
+          ) : (
+            <Award className="h-9 w-9" />
+          )}
         </div>
-        <h2 className="mt-4 text-2xl font-bold text-slate-900">¡Lección completada!</h2>
-        <p className="mt-1 text-sm text-slate-500">{session.module.title}</p>
+        <h2 className="mt-4 text-2xl font-bold text-slate-900">{summaryTitle}</h2>
+        <p className="mt-1 text-sm text-slate-500">{summarySubtitle}</p>
 
         <div className="mt-6 grid grid-cols-3 gap-3">
           <div className="rounded-xl border border-slate-200 p-3.5">

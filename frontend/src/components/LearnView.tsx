@@ -108,6 +108,7 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
   const [startingId, setStartingId] = useState<string | null>(null);
   const [refilling, setRefilling] = useState(false);
   const [changingLicense, setChangingLicense] = useState(false);
+  const [reinforceTarget, setReinforceTarget] = useState<LearnModuleNode | null>(null);
 
   const loadTree = useCallback(async () => {
     setLoading(true);
@@ -237,7 +238,13 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
           <button
             type="button"
             disabled={startingId !== null || mod.totalExercises === 0}
-            onClick={() => void startModuleSession(mod.id)}
+            onClick={() => {
+              if (mod.progressPercent === 100) {
+                setReinforceTarget(mod);
+              } else {
+                void startModuleSession(mod.id);
+              }
+            }}
             title={`${mod.title} (${mod.masteredCount}/${mod.totalExercises})`}
             className={`group relative flex h-24 w-24 items-center justify-center rounded-full border-b-[6px] transition-all active:translate-y-1 active:border-b-2 disabled:cursor-not-allowed disabled:opacity-50 sm:h-28 sm:w-28 ${theme.bg} ${theme.borderBottom} ${theme.hoverBg}`}
           >
@@ -491,6 +498,42 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
           {startingId === 'review' ? 'Cargando...' : practiceLabel}
         </button>
       </div>
+
+      {/* Modal de refuerzo para módulos completados al 100% */}
+      {reinforceTarget && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 p-4">
+          <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xl">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+              <Award className="h-7 w-7" />
+            </div>
+            <h3 className="mt-3 text-lg font-bold text-slate-900">¡Nivel completado al 100%!</h3>
+            <p className="mt-1.5 text-sm text-slate-600">
+              Ya dominaste <strong>{reinforceTarget.title}</strong>. ¿Deseas reforzar este módulo?
+              Tu avance está protegido y no retrocederá.
+            </p>
+            <div className="mt-5 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const targetId = reinforceTarget.id;
+                  setReinforceTarget(null);
+                  void startModuleSession(targetId);
+                }}
+                className="w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+              >
+                Reforzar módulo
+              </button>
+              <button
+                type="button"
+                onClick={() => setReinforceTarget(null)}
+                className="w-full rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+              >
+                Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
