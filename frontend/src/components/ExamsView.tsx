@@ -108,24 +108,26 @@ export function ExamsView() {
   const targetStats = overview?.categories.find((cat) => cat.licenseType === targetLicense);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-8">
       {/* Tarjeta destacada de la licencia objetivo del usuario */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
+      <section className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/70 via-white to-white p-6 shadow-sm">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <span className="inline-block rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-              Tu licencia objetivo
-            </span>
-            <h2 className="mt-2.5 text-xl font-bold text-slate-900">
-              Licencia Tipo {targetLicense} — {targetInfo?.label ?? ''}
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Ensamblaje oficial: 60% tronco común y 40% especialidad. Aprobación con 80% o más.
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center rounded-full bg-emerald-100/80 px-2.5 py-0.5 text-xs font-medium text-emerald-800">
+                Tu licencia objetivo
+              </span>
               {targetStats && (
-                <span className="ml-1 font-medium text-slate-700">
-                  ({targetStats.availableQuestions} preguntas en banco)
+                <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs text-slate-600">
+                  {targetStats.availableQuestions} preguntas disponibles
                 </span>
               )}
+            </div>
+            <h2 className="text-xl font-semibold tracking-tight text-slate-900">
+              Licencia Tipo {targetLicense} · {targetInfo?.label ?? ''}
+            </h2>
+            <p className="max-w-xl text-sm leading-relaxed text-slate-600">
+              20 preguntas teóricas (60% normas generales y 40% de tu categoría). Apruebas con 80% o más.
             </p>
           </div>
 
@@ -134,12 +136,12 @@ export function ExamsView() {
               type="button"
               disabled={startingKey !== null}
               onClick={() => void handleStartExam(targetLicense, 'TIMED_SIMULATION')}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60"
             >
               <Clock className="h-4 w-4" />
               {startingKey === `${targetLicense}-TIMED_SIMULATION`
                 ? 'Preparando...'
-                : 'Simulacro Oficial (30 min)'}
+                : 'Examen con tiempo (30 min)'}
             </button>
             <button
               type="button"
@@ -147,10 +149,10 @@ export function ExamsView() {
               onClick={() => void handleStartExam(targetLicense, 'PRACTICE')}
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
             >
-              <BookOpenCheck className="h-4 w-4" />
+              <BookOpenCheck className="h-4 w-4 text-slate-500" />
               {startingKey === `${targetLicense}-PRACTICE`
                 ? 'Preparando...'
-                : 'Práctica Guiada (Sin tiempo)'}
+                : 'Práctica libre (sin tiempo)'}
             </button>
           </div>
         </div>
@@ -163,8 +165,13 @@ export function ExamsView() {
       )}
 
       {/* Cuadrícula de las 5 categorías de licencia */}
-      <section className="space-y-3">
-        <h3 className="text-base font-bold text-slate-900">Evaluaciones por categoría de licencia</h3>
+      <section className="space-y-4">
+        <div>
+          <h3 className="text-base font-semibold text-slate-900">Todas las categorías</h3>
+          <p className="text-xs text-slate-500">
+            Elige cualquier tipo de licencia para evaluar tus conocimientos.
+          </p>
+        </div>
 
         {loading ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -184,41 +191,49 @@ export function ExamsView() {
               return (
                 <article
                   key={option.code}
-                  className={`flex flex-col justify-between rounded-2xl border bg-white p-5 ${
-                    isTarget ? 'border-emerald-300' : 'border-slate-200'
+                  className={`flex flex-col justify-between rounded-2xl border p-5 transition ${
+                    isTarget
+                      ? 'border-emerald-300 bg-emerald-50/20 shadow-sm'
+                      : 'border-slate-200/90 bg-white hover:border-slate-300 hover:shadow-sm'
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-xs font-bold text-white">
-                        {option.code}
+                      <span
+                        className={`inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                          isTarget
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-slate-100 text-slate-700'
+                        }`}
+                      >
+                        Tipo {option.code}
                       </span>
                       {stat?.hasPassed ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
                           <CheckCircle2 className="h-3 w-3" />
                           Aprobado
                         </span>
                       ) : (
-                        <span className="text-[11px] font-medium text-slate-400">
-                          {stat?.attemptsCount ?? 0} intentos
+                        <span className="text-[11px] text-slate-400">
+                          {stat?.attemptsCount ?? 0} {(stat?.attemptsCount ?? 0) === 1 ? 'intento' : 'intentos'}
                         </span>
                       )}
                     </div>
 
-                    <h4 className="mt-3 text-sm font-bold text-slate-900">
-                      [{option.code}] {option.label}
+                    <h4 className="mt-3 text-sm font-semibold text-slate-900">
+                      {option.label}
                     </h4>
                     <p className="mt-0.5 text-xs text-slate-500">{option.description}</p>
 
-                    <div className="mt-3 flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs">
-                      <span className="text-slate-600">
-                        Banco: <strong>{stat?.availableQuestions ?? 0}</strong> preg.
-                      </span>
-                      <span className="font-semibold text-slate-800">
+                    <div className="mt-3.5 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
+                      <span>{stat?.availableQuestions ?? 0} preguntas</span>
+                      <span>
                         Mejor:{' '}
-                        {stat?.bestScorePercent !== null && stat?.bestScorePercent !== undefined
-                          ? `${stat.bestScorePercent}%`
-                          : '—'}
+                        <strong className="font-semibold text-slate-700">
+                          {stat?.bestScorePercent !== null && stat?.bestScorePercent !== undefined
+                            ? `${stat.bestScorePercent}%`
+                            : '—'}
+                        </strong>
                       </span>
                     </div>
                   </div>
@@ -228,18 +243,22 @@ export function ExamsView() {
                       type="button"
                       disabled={startingKey !== null}
                       onClick={() => void handleStartExam(option.code, 'TIMED_SIMULATION')}
-                      className="inline-flex items-center justify-center gap-1 rounded-xl bg-slate-900 px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
+                      className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium text-white transition disabled:opacity-50 ${
+                        isTarget
+                          ? 'bg-emerald-600 hover:bg-emerald-700'
+                          : 'bg-slate-800 hover:bg-slate-900'
+                      }`}
                     >
                       <Play className="h-3 w-3 fill-current" />
-                      Simulacro
+                      Examen (30m)
                     </button>
                     <button
                       type="button"
                       disabled={startingKey !== null}
                       onClick={() => void handleStartExam(option.code, 'PRACTICE')}
-                      className="inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
                     >
-                      <ClipboardCheck className="h-3 w-3" />
+                      <ClipboardCheck className="h-3.5 w-3.5 text-slate-500" />
                       Práctica
                     </button>
                   </div>
@@ -251,15 +270,15 @@ export function ExamsView() {
       </section>
 
       {/* Historial de últimos 10 intentos */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
+      <section className="rounded-2xl border border-slate-200/90 bg-white p-6">
         <div className="flex items-center gap-2">
-          <History className="h-4 w-4 text-slate-600" />
-          <h3 className="text-base font-bold text-slate-900">Historial reciente</h3>
+          <History className="h-4 w-4 text-slate-500" />
+          <h3 className="text-base font-semibold text-slate-900">Historial reciente</h3>
         </div>
 
         {history.length === 0 ? (
           <p className="mt-3 text-sm text-slate-500">
-            Aún no has completado simulacros o prácticas. ¡Inicia tu primera evaluación arriba!
+            Todavía no tienes evaluaciones registradas. Elige una categoría arriba para empezar.
           </p>
         ) : (
           <div className="mt-4 divide-y divide-slate-100">
@@ -269,12 +288,12 @@ export function ExamsView() {
                 className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
               >
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
                     {item.licenseType}
                   </span>
                   <div>
-                    <p className="font-semibold text-slate-900">
-                      {item.mode === 'PRACTICE' ? 'Práctica Guiada' : 'Simulacro Oficial'} ·{' '}
+                    <p className="font-medium text-slate-900">
+                      {item.mode === 'PRACTICE' ? 'Práctica libre' : 'Examen con tiempo'} ·{' '}
                       {item.correctAnswers}/{item.totalQuestions}
                     </p>
                     <p className="text-xs text-slate-500">

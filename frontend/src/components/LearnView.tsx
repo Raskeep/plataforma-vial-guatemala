@@ -470,7 +470,7 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-slate-900">¿Listo para medirte?</h3>
-                  <p className="text-xs text-slate-500">Simulacro oficial de 30 minutos</p>
+                  <p className="text-xs text-slate-500">Examen teórico de 30 minutos</p>
                 </div>
               </div>
 
