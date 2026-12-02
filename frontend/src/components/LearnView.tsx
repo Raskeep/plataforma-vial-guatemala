@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowRight,
   Award,
@@ -81,32 +81,53 @@ const MODULE_ICONS: Record<string, ReactNode> = {
 };
 
 function CircularSegmentedRing({
-  percent,
+  totalExercises,
+  masteredCount,
+  animateFrom,
   moduleOrder,
 }: {
-  percent: number;
+  totalExercises: number;
+  masteredCount: number;
+  animateFrom?: number;
   moduleOrder: number;
 }) {
-  const totalSegments = 5;
-  const filledSegments =
-    percent <= 0
-      ? 0
-      : Math.min(totalSegments, Math.max(1, Math.round((percent / 100) * totalSegments)));
+  const totalSegments = Math.max(1, totalExercises);
+  const targetFilled = Math.min(totalSegments, Math.max(0, masteredCount));
+  const initialFilled =
+    typeof animateFrom === 'number' && animateFrom < targetFilled
+      ? Math.max(0, animateFrom)
+      : targetFilled;
+
+  const [visibleFilled, setVisibleFilled] = useState(initialFilled);
+
+  useEffect(() => {
+    if (initialFilled < targetFilled) {
+      setVisibleFilled(initialFilled);
+      const timer = window.setTimeout(() => {
+        setVisibleFilled(targetFilled);
+      }, 160);
+      return () => window.clearTimeout(timer);
+    }
+    setVisibleFilled(targetFilled);
+  }, [initialFilled, targetFilled]);
 
   const radius = 52;
   const circumference = 2 * Math.PI * radius;
-  const gapLength = 10;
-  const segmentLength = circumference / totalSegments - gapLength;
+  const gapLength = totalSegments > 20 ? 3.5 : totalSegments > 10 ? 5 : 8;
+  const slotLength = circumference / totalSegments;
+  const segmentLength = Math.max(2.5, slotLength - gapLength);
 
   return (
     <svg
       viewBox="0 0 120 120"
       className="pointer-events-none absolute inset-0 h-full w-full -rotate-90"
-      aria-label={`Progreso ${percent}%`}
+      aria-label={`Progreso del módulo ${moduleOrder}`}
     >
       {Array.from({ length: totalSegments }, (_, idx) => {
-        const isFilled = idx < filledSegments;
-        const offset = -(idx * (segmentLength + gapLength));
+        const isFilled = idx < visibleFilled;
+        const isNewlyGained =
+          typeof animateFrom === 'number' && idx >= animateFrom && idx < targetFilled;
+        const offset = -(idx * slotLength);
         return (
           <circle
             key={idx}
@@ -119,10 +140,14 @@ function CircularSegmentedRing({
             strokeLinecap="round"
             strokeDasharray={`${segmentLength} ${circumference - segmentLength}`}
             strokeDashoffset={offset}
+            style={{
+              transition: 'stroke 420ms ease-out',
+              transitionDelay: isNewlyGained ? `${(idx - animateFrom) * 95}ms` : '0ms',
+            }}
           />
         );
       })}
-      <title>{`Módulo ${moduleOrder}: ${percent}% completado`}</title>
+      <title>{`Módulo ${moduleOrder}: ${targetFilled}/${totalSegments}`}</title>
     </svg>
   );
 }
@@ -136,6 +161,8 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
   const [startingId, setStartingId] = useState<string | null>(null);
   const [refilling, setRefilling] = useState(false);
   const [reinforceTarget, setReinforceTarget] = useState<LearnModuleNode | null>(null);
+  const [recentGain, setRecentGain] = useState<{ moduleId: string; fromCount: number } | null>(null);
+  const preSessionCountRef = useRef<{ moduleId: string; count: number } | null>(null);
 
   const loadTree = useCallback(async () => {
     setLoading(true);
@@ -143,6 +170,16 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
     try {
       const data = await apiFetch<LearnTreeResponse>('/api/learn/tree');
       setTree(data);
+      const prev = preSessionCountRef.current;
+      if (prev) {
+        const updatedMod = data.modules.find((m) => m.id === prev.moduleId);
+        if (updatedMod && updatedMod.masteredCount > prev.count) {
+          setRecentGain({ moduleId: prev.moduleId, fromCount: prev.count });
+        } else {
+          setRecentGain(null);
+        }
+        preSessionCountRef.current = null;
+      }
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);
@@ -159,6 +196,11 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
   }, [loadTree, user?.profile?.targetLicense]);
 
   const startModuleSession = async (moduleId: string) => {
+    const currentMod = tree?.modules.find((m) => m.id === moduleId);
+    if (currentMod) {
+      preSessionCountRef.current = { moduleId, count: currentMod.masteredCount };
+    }
+    setRecentGain(null);
     setStartingId(moduleId);
     setError(null);
     try {
@@ -267,7 +309,9 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
       >
         <div className="relative flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32">
           <CircularSegmentedRing
-            percent={mod.progressPercent}
+            totalExercises={mod.totalExercises}
+            masteredCount={mod.masteredCount}
+            animateFrom={recentGain?.moduleId === mod.id ? recentGain.fromCount : undefined}
             moduleOrder={mod.orderIndex}
           />
 
@@ -316,9 +360,7 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
         <p className="mt-1.5 max-w-36 text-sm font-bold text-slate-800">
           {theme.shortTitle}
         </p>
-        <p className="text-[11px] font-medium text-slate-400">
-          {mod.masteredCount}/{mod.totalExercises} · {mod.articleCount} arts.
-        </p>
+        <p className="text-[11px] font-medium text-slate-400">{mod.articleCount} arts.</p>
       </div>
     );
   };
