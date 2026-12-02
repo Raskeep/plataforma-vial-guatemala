@@ -80,22 +80,50 @@ const MODULE_ICONS: Record<string, ReactNode> = {
   ShieldAlert: <ShieldAlert className="h-10 w-10 text-white sm:h-11 sm:w-11" strokeWidth={2.2} />,
 };
 
-function SegmentedProgressBar({ percent }: { percent: number }) {
-  const filledSegments = Math.min(5, Math.max(0, Math.round((percent / 100) * 5)));
+function CircularSegmentedRing({
+  percent,
+  moduleOrder,
+}: {
+  percent: number;
+  moduleOrder: number;
+}) {
+  const totalSegments = 5;
+  const filledSegments =
+    percent <= 0
+      ? 0
+      : Math.min(totalSegments, Math.max(1, Math.round((percent / 100) * totalSegments)));
+
+  const radius = 52;
+  const circumference = 2 * Math.PI * radius;
+  const gapLength = 10;
+  const segmentLength = circumference / totalSegments - gapLength;
+
   return (
-    <div
-      className="mt-1.5 flex items-center justify-center gap-1"
+    <svg
+      viewBox="0 0 120 120"
+      className="pointer-events-none absolute inset-0 h-full w-full -rotate-90"
       aria-label={`Progreso ${percent}%`}
     >
-      {[1, 2, 3, 4, 5].map((seg) => (
-        <span
-          key={seg}
-          className={`h-2 w-3.5 rounded-xs transition-colors ${
-            seg <= filledSegments ? 'bg-amber-400' : 'bg-slate-200'
-          }`}
-        />
-      ))}
-    </div>
+      {Array.from({ length: totalSegments }, (_, idx) => {
+        const isFilled = idx < filledSegments;
+        const offset = -(idx * (segmentLength + gapLength));
+        return (
+          <circle
+            key={idx}
+            cx="60"
+            cy="60"
+            r={radius}
+            fill="none"
+            stroke={isFilled ? '#FBBF24' : '#E2E8F0'}
+            strokeWidth="7"
+            strokeLinecap="round"
+            strokeDasharray={`${segmentLength} ${circumference - segmentLength}`}
+            strokeDashoffset={offset}
+          />
+        );
+      })}
+      <title>{`Módulo ${moduleOrder}: ${percent}% completado`}</title>
+    </svg>
   );
 }
 
@@ -214,28 +242,47 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
   const overallPercent =
     totalExercises > 0 ? Math.round((totalMastered / totalExercises) * 100) : 0;
 
+  const PATH_OFFSET_CLASSES: Record<number, string> = {
+    1: 'translate-x-0',
+    2: '-translate-x-10 sm:-translate-x-16',
+    3: '-translate-x-14 sm:-translate-x-24',
+    4: '-translate-x-2 sm:-translate-x-4',
+    5: 'translate-x-10 sm:translate-x-16',
+    6: 'translate-x-4 sm:translate-x-6',
+  };
+
   const renderNode = (mod: LearnModuleNode) => {
     const theme = MODULE_THEMES[mod.orderIndex] ?? MODULE_THEMES[1];
     const icon = MODULE_ICONS[mod.iconName] ?? (
       <BookOpen className="h-10 w-10 text-white sm:h-11 sm:w-11" strokeWidth={2.2} />
     );
     const isStarting = startingId === mod.id;
+    const isCompleted = mod.progressPercent === 100;
+    const offsetClass = PATH_OFFSET_CLASSES[mod.orderIndex] ?? 'translate-x-0';
 
     return (
-      <div key={mod.id} className="flex flex-col items-center text-center">
-        <div className="relative">
+      <div
+        key={mod.id}
+        className={`flex flex-col items-center text-center transition-transform ${offsetClass}`}
+      >
+        <div className="relative flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32">
+          <CircularSegmentedRing
+            percent={mod.progressPercent}
+            moduleOrder={mod.orderIndex}
+          />
+
           <button
             type="button"
             disabled={startingId !== null || mod.totalExercises === 0}
             onClick={() => {
-              if (mod.progressPercent === 100) {
+              if (isCompleted) {
                 setReinforceTarget(mod);
               } else {
                 void startModuleSession(mod.id);
               }
             }}
             title={`${mod.title} (${mod.masteredCount}/${mod.totalExercises})`}
-            className={`group relative flex h-24 w-24 items-center justify-center rounded-full border-b-[6px] transition-all active:translate-y-1 active:border-b-2 disabled:cursor-not-allowed disabled:opacity-50 sm:h-28 sm:w-28 ${theme.bg} ${theme.borderBottom} ${theme.hoverBg}`}
+            className={`group relative flex h-20 w-20 items-center justify-center rounded-full border-b-[6px] transition-all active:translate-y-1 active:border-b-2 disabled:cursor-not-allowed disabled:opacity-50 sm:h-24 sm:w-24 ${theme.bg} ${theme.borderBottom} ${theme.hoverBg}`}
           >
             {isStarting ? (
               <div className="h-7 w-7 animate-spin rounded-full border-3 border-white/40 border-t-white" />
@@ -247,30 +294,34 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
           {mod.dueReviewCount > 0 && (
             <span
               title={`${mod.dueReviewCount} por repasar`}
-              className="absolute -top-1 -right-1 flex h-7 min-w-7 items-center justify-center rounded-full border-2 border-white bg-amber-500 px-1.5 text-xs font-extrabold text-white shadow-xs"
+              className="absolute top-0 right-0 flex h-7 min-w-7 items-center justify-center rounded-full border-2 border-white bg-amber-500 px-1.5 text-xs font-extrabold text-white shadow-xs"
             >
               {mod.dueReviewCount}
             </span>
           )}
+
+          {/* Corona / nivel en la esquina inferior derecha */}
+          <span
+            className={`absolute right-0.5 bottom-0.5 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white text-[11px] font-extrabold shadow-xs ${
+              isCompleted
+                ? 'bg-amber-400 text-amber-950'
+                : 'bg-slate-200 text-slate-600'
+            }`}
+            title={isCompleted ? 'Módulo completado' : `Nivel ${mod.orderIndex}`}
+          >
+            {isCompleted ? <Award className="h-3.5 w-3.5" /> : mod.orderIndex}
+          </span>
         </div>
 
-        <p className="mt-2.5 max-w-32 text-sm font-semibold text-slate-700">
+        <p className="mt-1.5 max-w-36 text-sm font-bold text-slate-800">
           {theme.shortTitle}
         </p>
-        <SegmentedProgressBar percent={mod.progressPercent} />
-        <p className="mt-1 text-[11px] font-medium text-slate-400">
+        <p className="text-[11px] font-medium text-slate-400">
           {mod.masteredCount}/{mod.totalExercises} · {mod.articleCount} arts.
         </p>
       </div>
     );
   };
-
-  const mod1 = modules[0];
-  const mod2 = modules[1];
-  const mod3 = modules[2];
-  const mod4 = modules[3];
-  const mod5 = modules[4];
-  const mod6 = modules[5];
 
   const practiceLabel =
     totalDueReviews > 0
@@ -321,28 +372,8 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
               </div>
             </div>
           ) : (
-            <div className="flex flex-col items-center space-y-8 py-4 sm:py-6">
-              {/* Fila 1: Módulo 1 centrado */}
-              {mod1 && <div className="flex justify-center">{renderNode(mod1)}</div>}
-
-              {/* Fila 2: Módulos 2 y 3 */}
-              {(mod2 || mod3) && (
-                <div className="grid grid-cols-2 gap-10 sm:gap-16">
-                  {mod2 && renderNode(mod2)}
-                  {mod3 && renderNode(mod3)}
-                </div>
-              )}
-
-              {/* Fila 3: Módulos 4 y 5 */}
-              {(mod4 || mod5) && (
-                <div className="grid grid-cols-2 gap-10 sm:gap-16">
-                  {mod4 && renderNode(mod4)}
-                  {mod5 && renderNode(mod5)}
-                </div>
-              )}
-
-              {/* Fila 4: Módulo 6 centrado */}
-              {mod6 && <div className="flex justify-center">{renderNode(mod6)}</div>}
+            <div className="flex flex-col items-center space-y-6 py-4 sm:space-y-8 sm:py-6">
+              {modules.map((mod) => renderNode(mod))}
             </div>
           )}
         </div>
