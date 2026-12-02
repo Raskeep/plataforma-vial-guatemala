@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import {
   BookOpen,
-  Car,
   ClipboardCheck,
   Flame,
   Heart,
@@ -99,11 +98,15 @@ export function AppShell() {
         {/* Barra lateral escritorio */}
         <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white p-5 md:flex">
           <div className="flex items-center gap-2.5 px-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white">
-              <Car className="h-5 w-5" />
-            </div>
+            <img
+              src="/logo-evial-mark.png"
+              alt="E-Vial"
+              className="h-10 w-10 shrink-0 object-contain"
+            />
             <div>
-              <p className="text-sm font-bold leading-tight text-slate-900">Plataforma Vial</p>
+              <p className="text-base font-extrabold leading-tight tracking-tight text-slate-900">
+                E-Vial
+              </p>
               <p className="text-xs text-slate-500">Guatemala</p>
             </div>
           </div>

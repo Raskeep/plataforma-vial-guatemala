@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Car, KeyRound, ShieldCheck, X } from 'lucide-react';
+import { KeyRound, ShieldCheck, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../lib/api';
 import { LICENSE_OPTIONS, type LicenseType } from '../types/auth';
@@ -156,13 +156,13 @@ export function AuthView({ onOpenOfficialExam, onOpenVerify }: AuthViewProps) {
     <main className="flex min-h-screen flex-col items-center justify-center bg-white px-4 py-10">
       <div className="w-full max-w-md">
         <div className="mb-8 flex flex-col items-center text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-600">
-            <Car className="h-6 w-6" />
-          </div>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
-            Plataforma Vial Guatemala
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <img
+            src="/logo-evial.png"
+            alt="E-Vial"
+            className="h-28 w-auto object-contain sm:h-32"
+          />
+          <h1 className="sr-only">E-Vial Guatemala</h1>
+          <p className="mt-2 text-sm text-slate-500">
             Aprende la Ley de Tránsito y prepárate para tu licencia
           </p>
         </div>

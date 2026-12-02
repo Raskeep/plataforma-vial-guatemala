@@ -13,14 +13,16 @@ export default defineConfig({
         enabled: true,
       },
       includeAssets: [
-        'icons/icon.svg',
+        'favicon.png',
+        'logo-evial.png',
+        'logo-evial-mark.png',
         'icons/icon-192.png',
         'icons/icon-512.png',
         'icons/icon-512-maskable.png',
       ],
       manifest: {
-        name: 'Plataforma Vial Guatemala',
-        short_name: 'Vial GT',
+        name: 'E-Vial Guatemala',
+        short_name: 'E-Vial',
         description:
           'Aprende la Ley de Tránsito de Guatemala y prepárate para tu examen teórico de licencia.',
         theme_color: '#ffffff',
