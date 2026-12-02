@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch, ApiError } from '../lib/api';
-import { LICENSE_OPTIONS, type LicenseType, type UserProfile } from '../types/auth';
+import type { UserProfile } from '../types/auth';
 import type { LearnModuleNode, LearnSessionResponse, LearnTreeResponse } from '../types/learn';
 import { LessonRoom } from './LessonRoom';
 
@@ -100,14 +100,13 @@ function SegmentedProgressBar({ percent }: { percent: number }) {
 }
 
 export function LearnView({ onNavigateToExams }: LearnViewProps) {
-  const { user, syncProfile, updateProfile } = useAuth();
+  const { user, syncProfile } = useAuth();
   const [tree, setTree] = useState<LearnTreeResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeSession, setActiveSession] = useState<LearnSessionResponse | null>(null);
   const [startingId, setStartingId] = useState<string | null>(null);
   const [refilling, setRefilling] = useState(false);
-  const [changingLicense, setChangingLicense] = useState(false);
   const [reinforceTarget, setReinforceTarget] = useState<LearnModuleNode | null>(null);
 
   const loadTree = useCallback(async () => {
@@ -176,16 +175,6 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
       tree.modules[0];
     if (nextModule) {
       void startModuleSession(nextModule.id);
-    }
-  };
-
-  const handleLicenseChange = async (nextLicense: LicenseType) => {
-    if (nextLicense === user?.profile?.targetLicense) return;
-    setChangingLicense(true);
-    try {
-      await updateProfile({ targetLicense: nextLicense });
-    } finally {
-      setChangingLicense(false);
     }
   };
 
@@ -291,42 +280,8 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
   return (
     <>
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-        {/* Columna Izquierda: Cabecera de ruta + Pirámide de Nodos Circulares */}
+        {/* Columna Izquierda: Pirámide de Nodos Circulares */}
         <div className="space-y-6 lg:col-span-7 xl:col-span-8">
-          {/* Cabecera compacta de ruta */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">
-                Ruta Oficial · Licencia Tipo {targetLicense}
-              </p>
-              <h2 className="mt-0.5 text-lg font-bold text-slate-900">
-                Camino de Educación Vial
-              </h2>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              {LICENSE_OPTIONS.map((opt) => {
-                const active = opt.code === targetLicense;
-                return (
-                  <button
-                    key={opt.code}
-                    type="button"
-                    disabled={changingLicense}
-                    onClick={() => void handleLicenseChange(opt.code)}
-                    title={`Cambiar a licencia ${opt.code} (${opt.label})`}
-                    className={`h-8 w-8 rounded-lg text-xs font-bold transition ${
-                      active
-                        ? 'bg-emerald-600 text-white shadow-xs'
-                        : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                    }`}
-                  >
-                    {opt.code}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           {hearts === 0 && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4">
               <div className="flex items-center gap-2.5 text-rose-900">
