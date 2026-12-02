@@ -196,7 +196,7 @@ export function ExamRoom({ exam, onCancel, onCompleted }: ExamRoomProps) {
           </button>
           <div>
             <p className="text-sm font-bold text-slate-900">
-              {isPractice ? 'Práctica libre' : 'Examen con tiempo'} · Licencia {exam.licenseType}
+              {isPractice ? 'Modo Práctica' : 'Prueba (30 min)'} · Licencia {exam.licenseType}
             </p>
             <p className="text-xs text-slate-500">
               Respondidas {answeredCount} de {total}

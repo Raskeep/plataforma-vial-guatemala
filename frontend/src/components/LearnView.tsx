@@ -461,7 +461,7 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
             </div>
           </section>
 
-          {/* 3. Acceso directo a Simulacro */}
+          {/* 3. Acceso directo a Prueba */}
           {onNavigateToExams && (
             <section className="rounded-2xl border border-slate-200 bg-white p-6">
               <div className="flex items-center gap-2.5">
@@ -470,7 +470,7 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-slate-900">¿Listo para medirte?</h3>
-                  <p className="text-xs text-slate-500">Examen teórico de 30 minutos</p>
+                  <p className="text-xs text-slate-500">Prueba teórica de 30 minutos</p>
                 </div>
               </div>
 

@@ -82,9 +82,9 @@ export function ExamResults({ result, onBackToHub, onRetry }: ExamResultsProps) 
           <button
             type="button"
             onClick={onBackToHub}
-            className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            className="rounded-full border border-slate-300 border-b-4 bg-white px-6 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
           >
-            Volver al Hub de Exámenes
+            Volver a Exámenes
           </button>
           <button
             type="button"
@@ -94,7 +94,7 @@ export function ExamResults({ result, onBackToHub, onRetry }: ExamResultsProps) 
                 result.mode === 'PRACTICE' ? 'PRACTICE' : 'TIMED_SIMULATION',
               )
             }
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-emerald-700 border-b-4 border-b-emerald-800 bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-500"
           >
             <RotateCcw className="h-4 w-4" />
             Reintentar prueba
