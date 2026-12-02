@@ -29,39 +29,6 @@ const BASE_NAV_ITEMS: NavItem[] = [
   { id: 'profile', label: 'Perfil', icon: <UserIcon className="h-5 w-5" /> },
 ];
 
-function BrandTrafficLogoSvg() {
-  return (
-    <svg
-      viewBox="0 0 40 40"
-      className="h-10 w-10 shrink-0"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      <rect width="40" height="40" rx="11" fill="#1E3A8A" />
-      {/* Semáforo digital estilizado */}
-      <rect x="8.5" y="7" width="11" height="26" rx="4" fill="#0F172A" fillOpacity="0.45" />
-      <circle cx="14" cy="12.5" r="2.6" fill="#EF4444" />
-      <circle cx="14" cy="20" r="2.6" fill="#F59E0B" />
-      <circle cx="14" cy="27.5" r="2.6" fill="#059669" />
-      {/* Ruta vial en verde esmeralda */}
-      <path
-        d="M23 33C23 25.5 26 22.5 31.5 18.5C33.5 17 34 14.5 32.5 12.5C31 10.5 28 10.5 26 12.5"
-        stroke="#059669"
-        strokeWidth="3.5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M27 33C27 27.5 29 24.5 32.5 22"
-        stroke="#34D399"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeDasharray="2.5 2.5"
-      />
-    </svg>
-  );
-}
-
 function LicenseCardIconSvg() {
   return (
     <svg
@@ -189,7 +156,11 @@ export function AppShell() {
           className="flex items-center gap-2 text-left"
           aria-label="Ir al inicio de E-Vial"
         >
-          <BrandTrafficLogoSvg />
+          <img
+            src="/logo-evial-mark.png"
+            alt="E-Vial"
+            className="h-9 w-9 shrink-0 object-contain"
+          />
           <span className="text-sm font-extrabold tracking-tight text-slate-900">E-Vial</span>
         </button>
 
@@ -223,7 +194,11 @@ export function AppShell() {
         {/* Barra lateral escritorio */}
         <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white p-5 md:flex">
           <div className="flex items-center gap-3 px-2">
-            <BrandTrafficLogoSvg />
+            <img
+              src="/logo-evial-mark.png"
+              alt="E-Vial"
+              className="h-11 w-11 shrink-0 object-contain"
+            />
             <div>
               <p className="text-base font-extrabold leading-tight tracking-tight text-slate-900">
                 E-Vial
