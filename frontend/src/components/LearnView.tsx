@@ -366,6 +366,7 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
     modDescription: string,
     theme: NodeTheme,
     unit: LearnUnitNode,
+    totalUnits: number,
     globalStepIdx: number,
   ) => {
     const key = `${modId}-${unit.unitIndex}`;
@@ -471,23 +472,15 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
             </span>
           </div>
 
-          <p
-            className={`mt-1 text-xs font-bold ${
-              isLocked ? 'text-slate-400' : 'text-slate-700'
-            }`}
-          >
-            {unit.title}
-          </p>
-
           {isSelected && !isLocked && (
             <div className="relative z-20 mt-3 w-64 rounded-2xl border-2 border-slate-200 bg-white p-4 text-left shadow-lg sm:w-72">
               <div className="absolute -top-2 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rotate-45 border-t-2 border-l-2 border-slate-200 bg-white" />
               <div className="flex items-center justify-between gap-2">
                 <h4 className="text-sm font-extrabold text-slate-900">
-                  {theme.shortTitle} · {unit.title}
+                  {theme.shortTitle}
                 </h4>
-                <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
-                  {unit.totalExercises} preg.
+                <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700">
+                  Lección {unit.unitIndex}/{totalUnits}
                 </span>
               </div>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
@@ -606,6 +599,7 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
                           mod.description,
                           theme,
                           unit,
+                          units.length,
                           stepIdx,
                         );
                       })}
