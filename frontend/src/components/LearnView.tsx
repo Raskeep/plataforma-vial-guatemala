@@ -183,12 +183,6 @@ function CircularSegmentedRing({
   );
 }
 
-interface ReinforceTarget {
-  moduleId: string;
-  unitIndex: number;
-  title: string;
-}
-
 export function LearnView({ onNavigateToExams }: LearnViewProps) {
   const { user, syncProfile } = useAuth();
   const [tree, setTree] = useState<LearnTreeResponse | null>(null);
@@ -197,7 +191,7 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
   const [activeSession, setActiveSession] = useState<LearnSessionResponse | null>(null);
   const [startingKey, setStartingKey] = useState<string | null>(null);
   const [refilling, setRefilling] = useState(false);
-  const [reinforceTarget, setReinforceTarget] = useState<ReinforceTarget | null>(null);
+  const [selectedNodeKey, setSelectedNodeKey] = useState<string | null>(null);
   const [recentGain, setRecentGain] = useState<{
     moduleId: string;
     unitIndex: number;
@@ -369,6 +363,7 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
     modId: string,
     modOrder: number,
     modIconName: string,
+    modDescription: string,
     theme: NodeTheme,
     unit: LearnUnitNode,
     globalStepIdx: number,
@@ -378,6 +373,7 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
     const isCompleted = unit.status === 'completed';
     const isCurrent = unit.status === 'current';
     const isLocked = unit.status === 'locked';
+    const isSelected = selectedNodeKey === key;
     const offsetClass = PATH_OFFSET_CLASSES[globalStepIdx % PATH_OFFSET_CLASSES.length];
 
     const showCones = modOrder % 2 === 1 && unit.unitIndex === 2;
@@ -411,12 +407,6 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
         )}
 
         <div className={`flex flex-col items-center text-center transition-transform ${offsetClass}`}>
-          {isCurrent && (
-            <div className="mb-1.5 animate-bounce rounded-xl border-2 border-slate-200 bg-white px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 shadow-xs">
-              {unit.masteredCount > 0 ? 'Continuar' : 'Empezar'}
-            </div>
-          )}
-
           <div className="relative flex h-26 w-26 items-center justify-center sm:h-28 sm:w-28">
             <CircularSegmentedRing
               totalExercises={unit.totalExercises}
@@ -434,15 +424,8 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
               type="button"
               disabled={isLocked || startingKey !== null || unit.totalExercises === 0}
               onClick={() => {
-                if (isCompleted) {
-                  setReinforceTarget({
-                    moduleId: modId,
-                    unitIndex: unit.unitIndex,
-                    title: `${theme.shortTitle} · ${unit.title}`,
-                  });
-                } else if (isCurrent) {
-                  void startUnitSession(modId, unit.unitIndex);
-                }
+                if (isLocked) return;
+                setSelectedNodeKey((prev) => (prev === key ? null : key));
               }}
               title={
                 isLocked
@@ -495,6 +478,39 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
           >
             {unit.title}
           </p>
+
+          {isSelected && !isLocked && (
+            <div className="relative z-20 mt-3 w-64 rounded-2xl border-2 border-slate-200 bg-white p-4 text-left shadow-lg sm:w-72">
+              <div className="absolute -top-2 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rotate-45 border-t-2 border-l-2 border-slate-200 bg-white" />
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="text-sm font-extrabold text-slate-900">
+                  {theme.shortTitle} · {unit.title}
+                </h4>
+                <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                  {unit.totalExercises} preg.
+                </span>
+              </div>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                {modDescription}
+              </p>
+              {isCompleted && (
+                <p className="mt-1.5 text-[11px] font-medium text-emerald-700">
+                  Completado · Puedes reforzar sin perder tu avance.
+                </p>
+              )}
+              <button
+                type="button"
+                disabled={startingKey !== null}
+                onClick={() => {
+                  setSelectedNodeKey(null);
+                  void startUnitSession(modId, unit.unitIndex);
+                }}
+                className={`mt-3.5 w-full rounded-xl border-b-4 py-2.5 text-sm font-bold text-white transition active:translate-y-0.5 active:border-b-2 disabled:opacity-60 ${theme.bg} ${theme.borderBottom} ${theme.hoverBg}`}
+              >
+                {isStarting ? 'Cargando...' : isCompleted ? 'Reforzar' : 'Comenzar'}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -587,6 +603,7 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
                           mod.id,
                           mod.orderIndex,
                           mod.iconName,
+                          mod.description,
                           theme,
                           unit,
                           stepIdx,
@@ -706,42 +723,6 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
           {startingKey === 'review' ? 'Cargando...' : practiceLabel}
         </button>
       </div>
-
-      {/* Modal de refuerzo para pasos completados al 100% */}
-      {reinforceTarget && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xl">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
-              <Award className="h-7 w-7" />
-            </div>
-            <h3 className="mt-3 text-lg font-bold text-slate-900">¡Paso completado!</h3>
-            <p className="mt-1.5 text-sm text-slate-600">
-              Ya dominaste <strong>{reinforceTarget.title}</strong>. ¿Deseas reforzarlo? Tu avance
-              está protegido y no retrocederá.
-            </p>
-            <div className="mt-5 flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  const target = reinforceTarget;
-                  setReinforceTarget(null);
-                  void startUnitSession(target.moduleId, target.unitIndex);
-                }}
-                className="w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
-              >
-                Reforzar lección
-              </button>
-              <button
-                type="button"
-                onClick={() => setReinforceTarget(null)}
-                className="w-full rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
-              >
-                Cancelar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }
