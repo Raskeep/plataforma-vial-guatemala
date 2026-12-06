@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Flame,
   Heart,
+  Loader2,
   Sparkles,
   Square,
   Volume2,
@@ -65,7 +66,7 @@ export function LessonRoom({ session, onExit }: LessonRoomProps) {
   >([]);
   const [sessionOutcome, setSessionOutcome] = useState<CompleteSessionResponse | null>(null);
   const [finished, setFinished] = useState(false);
-  const [speaking, setSpeaking] = useState(false);
+  const [speechState, setSpeechState] = useState<'idle' | 'loading' | 'playing'>('idle');
   const [refilling, setRefilling] = useState(false);
 
   const exercises = session.exercises;
@@ -80,20 +81,21 @@ export function LessonRoom({ session, onExit }: LessonRoomProps) {
 
   const stopSpeech = useCallback(() => {
     stopSpeaking();
-    setSpeaking(false);
+    setSpeechState('idle');
   }, []);
 
   const handleSpeak = () => {
     if (!currentExercise) return;
-    if (speaking) {
+    if (speechState !== 'idle') {
       stopSpeech();
       return;
     }
 
-    setSpeaking(true);
     speakSpanish(currentExercise.questionText, {
-      onEnd: () => setSpeaking(false),
-      onError: () => setSpeaking(false),
+      onLoading: () => setSpeechState('loading'),
+      onStart: () => setSpeechState('playing'),
+      onEnd: () => setSpeechState('idle'),
+      onError: () => setSpeechState('idle'),
     });
   };
 
@@ -401,12 +403,19 @@ export function LessonRoom({ session, onExit }: LessonRoomProps) {
               type="button"
               onClick={handleSpeak}
               className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
-                speaking
+                speechState === 'playing'
                   ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  : speechState === 'loading'
+                    ? 'border-amber-300 bg-amber-50 text-amber-700'
+                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
               }`}
             >
-              {speaking ? (
+              {speechState === 'loading' ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  Cargando...
+                </>
+              ) : speechState === 'playing' ? (
                 <>
                   <Square className="h-3.5 w-3.5 fill-current" />
                   Detener

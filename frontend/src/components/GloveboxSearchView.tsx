@@ -3,6 +3,7 @@ import {
   BookText,
   ChevronDown,
   ChevronUp,
+  Loader2,
   Search,
   Square,
   Volume2,
@@ -56,6 +57,7 @@ export function GloveboxSearchView() {
   const [error, setError] = useState<string | null>(null);
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
   const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [speechStatus, setSpeechStatus] = useState<'loading' | 'playing' | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -110,6 +112,7 @@ export function GloveboxSearchView() {
     if (speakingId === article.id) {
       stopSpeaking();
       setSpeakingId(null);
+      setSpeechStatus(null);
       return;
     }
 
@@ -120,8 +123,16 @@ export function GloveboxSearchView() {
 
     setSpeakingId(article.id);
     speakSpanish(text, {
-      onEnd: () => setSpeakingId(null),
-      onError: () => setSpeakingId(null),
+      onLoading: () => setSpeechStatus('loading'),
+      onStart: () => setSpeechStatus('playing'),
+      onEnd: () => {
+        setSpeakingId(null);
+        setSpeechStatus(null);
+      },
+      onError: () => {
+        setSpeakingId(null);
+        setSpeechStatus(null);
+      },
     });
   };
 
@@ -329,12 +340,19 @@ export function GloveboxSearchView() {
                       type="button"
                       onClick={() => handleSpeak(article)}
                       className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
-                        isSpeaking
+                        isSpeaking && speechStatus === 'playing'
                           ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                          : isSpeaking && speechStatus === 'loading'
+                            ? 'border-amber-300 bg-amber-50 text-amber-700'
+                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                       }`}
                     >
-                      {isSpeaking ? (
+                      {isSpeaking && speechStatus === 'loading' ? (
+                        <>
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          Cargando...
+                        </>
+                      ) : isSpeaking && speechStatus === 'playing' ? (
                         <>
                           <Square className="h-3.5 w-3.5 fill-current" />
                           Detener lectura

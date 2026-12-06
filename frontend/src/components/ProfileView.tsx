@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Flame, Heart, LogOut, Sparkles, Volume2 } from 'lucide-react';
+import { Flame, Heart, Loader2, LogOut, Sparkles, Square, Volume2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { ApiError } from '../lib/api';
 import { validateGuatemalaCui } from '../lib/cui';
@@ -14,6 +14,7 @@ import {
   getPreferredNeuralVoice,
   setPreferredNeuralVoice,
   speakSpanish,
+  stopSpeaking,
   type NeuralVoiceId,
 } from '../lib/speech';
 
@@ -37,6 +38,7 @@ export function ProfileView() {
   const [selectedNeuralVoice, setSelectedNeuralVoice] = useState<NeuralVoiceId>(
     () => getPreferredNeuralVoice(),
   );
+  const [testSpeechState, setTestSpeechState] = useState<'idle' | 'loading' | 'playing'>('idle');
 
   const [saving, setSaving] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -305,14 +307,43 @@ export function ProfileView() {
                 </select>
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
+                    if (testSpeechState !== 'idle') {
+                      stopSpeaking();
+                      setTestSpeechState('idle');
+                      return;
+                    }
                     speakSpanish(
                       'Hola, esta es la voz natural de E-Vial para leer tus lecciones de tránsito.',
-                    )
-                  }
-                  className="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                      {
+                        onLoading: () => setTestSpeechState('loading'),
+                        onStart: () => setTestSpeechState('playing'),
+                        onEnd: () => setTestSpeechState('idle'),
+                        onError: () => setTestSpeechState('idle'),
+                      },
+                    );
+                  }}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                    testSpeechState === 'playing'
+                      ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
+                      : testSpeechState === 'loading'
+                        ? 'border-amber-300 bg-amber-50 text-amber-700'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                  }`}
                 >
-                  Probar voz
+                  {testSpeechState === 'loading' ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      Cargando...
+                    </>
+                  ) : testSpeechState === 'playing' ? (
+                    <>
+                      <Square className="h-3.5 w-3.5 fill-current" />
+                      Detener
+                    </>
+                  ) : (
+                    'Probar voz'
+                  )}
                 </button>
               </div>
             )}

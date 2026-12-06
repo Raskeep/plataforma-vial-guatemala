@@ -125,9 +125,16 @@ export function stopSpeaking(): void {
   }
 }
 
+export interface SpeakCallbacks {
+  onLoading?: () => void;
+  onStart?: () => void;
+  onEnd?: () => void;
+  onError?: () => void;
+}
+
 function speakWithBrowserFallback(
   normalizedText: string,
-  callbacks?: { onEnd?: () => void; onError?: () => void },
+  callbacks?: SpeakCallbacks,
 ): void {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
     callbacks?.onError?.();
@@ -148,9 +155,11 @@ function speakWithBrowserFallback(
     utterance.rate = 0.96;
     utterance.pitch = 1.0;
 
+    utterance.onstart = () => callbacks?.onStart?.();
     utterance.onend = () => callbacks?.onEnd?.();
     utterance.onerror = () => callbacks?.onError?.();
 
+    callbacks?.onStart?.();
     window.speechSynthesis.speak(utterance);
   };
 
@@ -168,7 +177,7 @@ function speakWithBrowserFallback(
 
 export function speakSpanish(
   rawText: string,
-  callbacks?: { onEnd?: () => void; onError?: () => void },
+  callbacks?: SpeakCallbacks,
 ): void {
   if (typeof window === 'undefined') {
     callbacks?.onError?.();
@@ -190,6 +199,11 @@ export function speakSpanish(
     if (currentGen !== playbackGeneration) return;
     const audio = new Audio(blobUrl);
     activeAudio = audio;
+    audio.onplaying = () => {
+      if (currentGen === playbackGeneration) {
+        callbacks?.onStart?.();
+      }
+    };
     audio.onended = () => {
       if (activeAudio === audio) activeAudio = null;
       callbacks?.onEnd?.();
@@ -198,10 +212,17 @@ export function speakSpanish(
       if (activeAudio === audio) activeAudio = null;
       speakWithBrowserFallback(normalizedText, callbacks);
     };
-    void audio.play().catch(() => {
-      if (activeAudio === audio) activeAudio = null;
-      speakWithBrowserFallback(normalizedText, callbacks);
-    });
+    void audio
+      .play()
+      .then(() => {
+        if (currentGen === playbackGeneration) {
+          callbacks?.onStart?.();
+        }
+      })
+      .catch(() => {
+        if (activeAudio === audio) activeAudio = null;
+        speakWithBrowserFallback(normalizedText, callbacks);
+      });
   };
 
   const cachedUrl = audioBlobCache.get(cacheKey);
@@ -209,6 +230,8 @@ export function speakSpanish(
     playBlobUrl(cachedUrl);
     return;
   }
+
+  callbacks?.onLoading?.();
 
   void fetch(`${API_URL}/api/tts`, {
     method: 'POST',

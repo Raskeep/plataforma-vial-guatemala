@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Loader2,
   Send,
   Square,
   Volume2,
@@ -38,7 +39,7 @@ export function ExamRoom({ exam, onCancel, onCompleted }: ExamRoomProps) {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [speaking, setSpeaking] = useState(false);
+  const [speechState, setSpeechState] = useState<'idle' | 'loading' | 'playing'>('idle');
 
   const submittedRef = useRef(false);
   const currentQuestion = exam.questions[currentIndex];
@@ -47,7 +48,7 @@ export function ExamRoom({ exam, onCancel, onCompleted }: ExamRoomProps) {
 
   const stopSpeech = useCallback(() => {
     stopSpeaking();
-    setSpeaking(false);
+    setSpeechState('idle');
   }, []);
 
   useEffect(() => {
@@ -128,14 +129,15 @@ export function ExamRoom({ exam, onCancel, onCompleted }: ExamRoomProps) {
 
   const handleSpeak = () => {
     if (!currentQuestion) return;
-    if (speaking) {
+    if (speechState !== 'idle') {
       stopSpeech();
       return;
     }
-    setSpeaking(true);
     speakSpanish(currentQuestion.questionText, {
-      onEnd: () => setSpeaking(false),
-      onError: () => setSpeaking(false),
+      onLoading: () => setSpeechState('loading'),
+      onStart: () => setSpeechState('playing'),
+      onEnd: () => setSpeechState('idle'),
+      onError: () => setSpeechState('idle'),
     });
   };
 
@@ -273,12 +275,19 @@ export function ExamRoom({ exam, onCancel, onCompleted }: ExamRoomProps) {
               type="button"
               onClick={handleSpeak}
               className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
-                speaking
+                speechState === 'playing'
                   ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  : speechState === 'loading'
+                    ? 'border-amber-300 bg-amber-50 text-amber-700'
+                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
               }`}
             >
-              {speaking ? (
+              {speechState === 'loading' ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  Cargando...
+                </>
+              ) : speechState === 'playing' ? (
                 <>
                   <Square className="h-3.5 w-3.5 fill-current" />
                   Detener
