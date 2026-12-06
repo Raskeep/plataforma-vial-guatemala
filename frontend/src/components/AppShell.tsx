@@ -203,8 +203,8 @@ export function AppShell() {
               <p className="text-base font-extrabold leading-tight tracking-tight text-slate-900">
                 E-Vial
               </p>
-              <p className="text-[11px] font-medium text-slate-500">
-                Educación Vial · Guatemala
+              <p className="text-[11px] font-medium leading-snug text-slate-500">
+                Plataforma de Educación Vial Guatemalteco
               </p>
             </div>
           </div>
