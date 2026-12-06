@@ -5,7 +5,7 @@
 FROM node:22-alpine AS frontend-builder
 WORKDIR /app/frontend
 COPY frontend/package*.json ./
-RUN npm ci
+RUN npm install --no-audit --no-fund
 COPY frontend/ ./
 ARG VITE_GOOGLE_CLIENT_ID=""
 ENV VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID
@@ -16,7 +16,7 @@ RUN apk add --no-cache openssl
 WORKDIR /app/backend
 COPY backend/package*.json ./
 COPY backend/prisma ./prisma/
-RUN npm ci
+RUN npm install --no-audit --no-fund
 RUN npx prisma generate
 COPY backend/ ./
 RUN npm run build
