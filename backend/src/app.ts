@@ -14,6 +14,7 @@ import { modulesRoutes } from './routes/modules.js';
 import { learnRoutes } from './routes/learn.js';
 import { examsRoutes } from './routes/exams.js';
 import { cecoveRoutes } from './routes/cecove.js';
+import { ttsRoutes } from './routes/tts.js';
 
 export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({
@@ -47,6 +48,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(learnRoutes);
   await app.register(examsRoutes);
   await app.register(cecoveRoutes);
+  await app.register(ttsRoutes);
 
   const publicDir = path.resolve(process.cwd(), 'public');
   if (fs.existsSync(publicDir)) {

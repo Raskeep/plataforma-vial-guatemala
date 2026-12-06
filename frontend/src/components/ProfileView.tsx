@@ -10,10 +10,11 @@ import {
 } from '../types/auth';
 import { InstallPwaButton } from './InstallPwaButton';
 import {
-  getPreferredVoiceURI,
-  getSpanishVoices,
-  setPreferredVoiceURI,
+  NEURAL_VOICES,
+  getPreferredNeuralVoice,
+  setPreferredNeuralVoice,
   speakSpanish,
+  type NeuralVoiceId,
 } from '../lib/speech';
 
 function getInitials(fullName: string): string {
@@ -33,18 +34,9 @@ export function ProfileView() {
   const [municipality, setMunicipality] = useState(user?.profile?.municipality ?? '');
   const [cui, setCui] = useState(user?.cui ?? '');
   const [audioEnabled, setAudioEnabled] = useState(user?.profile?.audioEnabled ?? true);
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
-  const [selectedVoiceUri, setSelectedVoiceUri] = useState<string>(
-    () => getPreferredVoiceURI() ?? '',
+  const [selectedNeuralVoice, setSelectedNeuralVoice] = useState<NeuralVoiceId>(
+    () => getPreferredNeuralVoice(),
   );
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    const loadVoices = () => setVoices(getSpanishVoices());
-    loadVoices();
-    window.speechSynthesis.addEventListener('voiceschanged', loadVoices);
-    return () => window.speechSynthesis.removeEventListener('voiceschanged', loadVoices);
-  }, []);
 
   const [saving, setSaving] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -293,23 +285,21 @@ export function ProfileView() {
               </button>
             </div>
 
-            {audioEnabled && voices.length > 0 && (
+            {audioEnabled && (
               <div className="flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center">
                 <select
                   aria-label="Voz de lectura"
-                  value={selectedVoiceUri}
+                  value={selectedNeuralVoice}
                   onChange={(e) => {
-                    setSelectedVoiceUri(e.target.value);
-                    setPreferredVoiceURI(e.target.value);
+                    const next = e.target.value as NeuralVoiceId;
+                    setSelectedNeuralVoice(next);
+                    setPreferredNeuralVoice(next);
                   }}
                   className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 outline-none focus:border-emerald-500"
                 >
-                  <option value="">
-                    Automática (mejor voz natural: {voices[0]?.name})
-                  </option>
-                  {voices.map((v) => (
-                    <option key={v.voiceURI} value={v.voiceURI}>
-                      {v.name} ({v.lang})
+                  {NEURAL_VOICES.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.label}
                     </option>
                   ))}
                 </select>
@@ -317,7 +307,7 @@ export function ProfileView() {
                   type="button"
                   onClick={() =>
                     speakSpanish(
-                      'Hola, esta es la voz seleccionada para leer tus lecciones de tránsito.',
+                      'Hola, esta es la voz natural de E-Vial para leer tus lecciones de tránsito.',
                     )
                   }
                   className="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
