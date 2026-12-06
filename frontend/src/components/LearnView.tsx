@@ -305,8 +305,34 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
     return (
       <div
         key={mod.id}
-        className={`flex flex-col items-center text-center transition-transform ${offsetClass}`}
+        className="relative flex w-full max-w-xl items-center justify-center"
       >
+        {mod.orderIndex === 1 && (
+          <img
+            src="/assets/learn/deco_conos.png"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none hidden select-none sm:block sm:absolute sm:left-6 sm:top-1/2 sm:w-28 sm:-translate-y-1/2 md:left-10 md:w-32"
+          />
+        )}
+        {mod.orderIndex === 3 && (
+          <img
+            src="/assets/learn/deco_agente.png"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none hidden select-none sm:block sm:absolute sm:right-6 sm:top-1/2 sm:w-28 sm:-translate-y-1/2 md:right-10 md:w-36"
+          />
+        )}
+        {mod.orderIndex === 5 && (
+          <img
+            src="/assets/learn/deco_conos.png"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none hidden select-none sm:block sm:absolute sm:left-6 sm:top-1/2 sm:w-28 sm:-translate-y-1/2 md:left-10 md:w-32 opacity-95"
+          />
+        )}
+
+        <div className={`flex flex-col items-center text-center transition-transform ${offsetClass}`}>
         <div className="relative flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32">
           <CircularSegmentedRing
             totalExercises={mod.totalExercises}
@@ -361,6 +387,7 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
           {theme.shortTitle}
         </p>
         <p className="text-[11px] font-medium text-slate-400">{mod.articleCount} arts.</p>
+        </div>
       </div>
     );
   };
@@ -414,25 +441,7 @@ export function LearnView({ onNavigateToExams }: LearnViewProps) {
               </div>
             </div>
           ) : (
-            <div className="relative flex flex-col items-center space-y-6 py-4 sm:space-y-8 sm:py-6">
-              <img
-                src="/assets/learn/deco_conos.png"
-                alt=""
-                aria-hidden="true"
-                className="pointer-events-none hidden select-none sm:block sm:absolute sm:left-2 sm:top-6 sm:w-28 md:left-4 md:w-36"
-              />
-              <img
-                src="/assets/learn/deco_agente.png"
-                alt=""
-                aria-hidden="true"
-                className="pointer-events-none hidden select-none sm:block sm:absolute sm:right-2 sm:top-56 sm:w-28 md:right-6 md:w-36"
-              />
-              <img
-                src="/assets/learn/deco_conos.png"
-                alt=""
-                aria-hidden="true"
-                className="pointer-events-none hidden select-none sm:block sm:absolute sm:left-4 sm:bottom-10 sm:w-24 md:left-8 md:w-28 opacity-90"
-              />
+            <div className="flex flex-col items-center space-y-6 py-4 sm:space-y-8 sm:py-6">
               {modules.map((mod) => renderNode(mod))}
             </div>
           )}
