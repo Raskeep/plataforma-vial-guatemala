@@ -30,6 +30,34 @@ const moduleParamsSchema = z.object({
   moduleId: z.string().uuid('Identificador de módulo inválido.'),
 });
 
+const sessionQuerySchema = z.object({
+  unit: z.coerce.number().int().min(1).optional(),
+});
+
+function partitionExercisesIntoUnits<T extends { id: string; difficulty: number }>(
+  exercises: T[],
+): T[][] {
+  if (exercises.length === 0) return [];
+  const sorted = [...exercises].sort((a, b) => {
+    if (a.difficulty !== b.difficulty) return a.difficulty - b.difficulty;
+    return a.id.localeCompare(b.id);
+  });
+
+  const total = sorted.length;
+  const unitCount = total <= 6 ? 1 : Math.ceil(total / 6);
+  const baseSize = Math.floor(total / unitCount);
+  const remainder = total % unitCount;
+
+  const chunks: T[][] = [];
+  let cursor = 0;
+  for (let i = 0; i < unitCount; i += 1) {
+    const size = baseSize + (i < remainder ? 1 : 0);
+    chunks.push(sorted.slice(cursor, cursor + size));
+    cursor += size;
+  }
+  return chunks;
+}
+
 function toDayKey(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
@@ -79,6 +107,7 @@ export async function learnRoutes(app: FastifyInstance): Promise<void> {
     });
 
     let totalDueReviews = 0;
+    let foundCurrentUnit = false;
 
     const tree = modules.map((mod) => {
       const totalExercises = mod.exercises.length;
@@ -94,6 +123,47 @@ export async function learnRoutes(app: FastifyInstance): Promise<void> {
           }
         }
       }
+
+      const chunks = partitionExercisesIntoUnits(mod.exercises);
+      const units = chunks.map((chunk, idx) => {
+        const unitTotal = chunk.length;
+        let unitMastered = 0;
+        let unitDue = 0;
+
+        for (const ex of chunk) {
+          const prog = ex.progress[0];
+          if (prog) {
+            if (prog.masteryLevel >= 1) unitMastered += 1;
+            if (prog.attempts > 0 && (prog.masteryLevel === 0 || prog.nextReviewAt <= now)) {
+              unitDue += 1;
+            }
+          }
+        }
+
+        const isUnitCompleted = unitTotal > 0 && unitMastered >= unitTotal;
+        let status: 'completed' | 'current' | 'locked';
+        if (isUnitCompleted) {
+          status = 'completed';
+        } else if (!foundCurrentUnit) {
+          status = 'current';
+          foundCurrentUnit = true;
+        } else {
+          status = 'locked';
+        }
+
+        const unitIndex = idx + 1;
+        const isLast = idx === chunks.length - 1 && chunks.length > 1;
+
+        return {
+          unitIndex,
+          title: isLast ? 'Repaso del tema' : `Paso ${unitIndex}`,
+          totalExercises: unitTotal,
+          masteredCount: unitMastered,
+          progressPercent: unitTotal > 0 ? Math.round((unitMastered / unitTotal) * 100) : 0,
+          dueReviewCount: unitDue,
+          status,
+        };
+      });
 
       totalDueReviews += dueReviewCount;
       const progressPercent =
@@ -113,6 +183,7 @@ export async function learnRoutes(app: FastifyInstance): Promise<void> {
         masteredCount,
         progressPercent,
         dueReviewCount,
+        units,
       };
     });
 
@@ -133,6 +204,8 @@ export async function learnRoutes(app: FastifyInstance): Promise<void> {
     }
 
     const { moduleId } = parsedParams.data;
+    const parsedQuery = sessionQuerySchema.safeParse(request.query);
+    const requestedUnit = parsedQuery.success ? parsedQuery.data.unit : undefined;
 
     const [mod, profile] = await Promise.all([
       prisma.learningModule.findUnique({ where: { id: moduleId } }),
@@ -187,24 +260,44 @@ export async function learnRoutes(app: FastifyInstance): Promise<void> {
       });
     }
 
-    const totalApplicable = candidates.length;
-    const masteredApplicable = candidates.filter(
+    let activePool = candidates;
+    if (requestedUnit !== undefined) {
+      const chunks = partitionExercisesIntoUnits(candidates);
+      const unitChunk = chunks[requestedUnit - 1];
+      if (!unitChunk) {
+        return reply.code(404).send({
+          error: 'Unidad no encontrada',
+          message: 'La unidad solicitada no existe en este módulo.',
+        });
+      }
+      activePool = unitChunk;
+    }
+
+    const totalApplicable = activePool.length;
+    const masteredApplicable = activePool.filter(
       (c) => (c.progress[0]?.masteryLevel ?? 0) >= 1,
     ).length;
     const isCompleted = totalApplicable > 0 && masteredApplicable >= totalApplicable;
     const fourHoursAgo = new Date(now.getTime() - 4 * 60 * 60 * 1000);
 
-    // Evitar repetir ejercicios respondidos correctamente en las últimas 4 horas (si el módulo no está completo)
+    // Evitar repetir ejercicios respondidos correctamente en las últimas 4 horas (si la unidad/módulo no está completo)
     const freshCandidates = isCompleted
-      ? candidates
-      : candidates.filter((c) => {
+      ? activePool
+      : activePool.filter((c) => {
           const prog = c.progress[0];
           if (!prog) return true;
           const recentlyCorrect = prog.masteryLevel >= 1 && prog.lastAnsweredAt >= fourHoursAgo;
           return !recentlyCorrect;
         });
 
-    const workingPool = freshCandidates.length >= 6 ? freshCandidates : candidates;
+    const workingPool =
+      requestedUnit !== undefined
+        ? freshCandidates.length > 0
+          ? freshCandidates
+          : activePool
+        : freshCandidates.length >= 6
+          ? freshCandidates
+          : activePool;
 
     const prioritized = [...workingPool].sort((a, b) => {
       const pa = a.progress[0];
@@ -221,14 +314,17 @@ export async function learnRoutes(app: FastifyInstance): Promise<void> {
       return Math.random() - 0.5;
     });
 
-    // Diversidad temática: máximo 1 ejercicio por articleId en la sesión de 6 preguntas
-    const selected = selectDiverseByArticle(prioritized, 6);
+    // Si se pide una unidad específica (5-6 preguntas), entregar todos sus ejercicios ordenados; si no, máximo 1 por articleId
+    const selected =
+      requestedUnit !== undefined
+        ? prioritized.slice(0, 6)
+        : selectDiverseByArticle(prioritized, 6);
 
     return reply.code(200).send({
       mode: isCompleted ? 'reinforce' : 'module',
       module: {
         id: mod.id,
-        title: mod.title,
+        title: requestedUnit !== undefined ? `${mod.title} · Paso ${requestedUnit}` : mod.title,
         orderIndex: mod.orderIndex,
       },
       exercises: selected.map(renderDynamicExercise),

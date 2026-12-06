@@ -2,6 +2,18 @@ import type { LicenseType, UserProfile } from './auth';
 
 export type ExerciseType = 'CLOZE' | 'ARTICLE_MATCH' | 'MYTH_BUSTER' | 'SCENARIO';
 
+export type LearnUnitStatus = 'completed' | 'current' | 'locked';
+
+export interface LearnUnitNode {
+  unitIndex: number;
+  title: string;
+  totalExercises: number;
+  masteredCount: number;
+  progressPercent: number;
+  dueReviewCount: number;
+  status: LearnUnitStatus;
+}
+
 export interface LearnModuleNode {
   id: string;
   orderIndex: number;
@@ -16,6 +28,7 @@ export interface LearnModuleNode {
   masteredCount: number;
   progressPercent: number;
   dueReviewCount: number;
+  units?: LearnUnitNode[];
 }
 
 export interface LearnTreeResponse {
